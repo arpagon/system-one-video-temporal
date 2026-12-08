@@ -630,6 +630,26 @@
         </div>
       </div>
 
+      <h3>Platforms Used &amp; Third-Party Materials</h3>
+      <div class="two-col">
+        <div class="panel-subtle" style="margin:0;">
+          <h4 style="margin:0 0 8px;font-size:0.9rem;">Platforms used</h4>
+          <ul style="margin:0;padding-left:18px;font-size:0.89rem;color:var(--ink-2);">
+            <li><strong>Modal:</strong> All GPU experiments, Arm 3/3b/4 training (<code>1&times;B200</code>, 42.7 min for full Arm 4), CPU-only Stage A dataset preparation, token-free 3-seed judge verification (12.8 min), and the scale-to-zero live inference API backing both demo Spaces (~$25 total Modal compute used across development, training, verification, and serving).</li>
+            <li><strong>Hugging Face:</strong> Public model hosting (<code>arpagon/qwen4-35b-a3b-temporal-s1</code>), Apache-2.0 dataset hosting (<code>arpagon/halo-temporal-s1-dataset</code>), Static Writeup Space, and live Gradio 7.0-dev native WebRTC Space with server-side HF TURN relay.</li>
+          </ul>
+        </div>
+        <div class="panel-subtle" style="margin:0;">
+          <h4 style="margin:0 0 8px;font-size:0.9rem;">Third-party materials &amp; licensing</h4>
+          <ul style="margin:0;padding-left:18px;font-size:0.89rem;color:var(--ink-2);">
+            <li><strong>Base weights:</strong> <code>Qwen/Qwen4-35B-A3B</code> (rev <code>849378c8</code>, Apache-2.0).</li>
+            <li><strong>Training / sealed OOD source videos:</strong> <code>Boshenxx/TimeR1-Dataset</code> (<code>TimeRFT</code> &amp; <code>TVGBench</code>, Apache-2.0).</li>
+            <li><strong>Zero-shot eval only:</strong> <code>jwnt4/qvhighlights-val</code> (CC-BY-NC-SA 4.0) &mdash; never trained on and zero video/image files redistributed.</li>
+            <li><strong>Framework &amp; UI:</strong> White Circle Halo (<code>base_commit 70cd62be</code>), PEFT, PyTorch, Gradio 7.0-dev (<code>PR #13965</code>).</li>
+          </ul>
+        </div>
+      </div>
+
       <h3>Single-Command Token-Free Judge Verification</h3>
       <p style="font-size:0.92rem;color:var(--ink-2);margin:0 0 8px;">
         Verified end-to-end on Modal <code>1&times;B200</code> with <code>HF_TOKEN</code> explicitly stripped (12.8 min, <code>seeds=42,43,44</code>, zero-variance deterministic reload):

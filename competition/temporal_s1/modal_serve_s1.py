@@ -200,11 +200,11 @@ class TemporalS1Server:
         t_total0 = time.perf_counter()
         cfg = self.head.config
         if presence_threshold is not None or active_threshold is not None:
-            p_thr = float(presence_threshold) if presence_threshold is not None else cfg.presence_threshold
+            p_thr = float(presence_threshold) if presence_threshold is not None else cfg.present_threshold
             a_thr = float(active_threshold) if active_threshold is not None else cfg.active_high_threshold
             cfg = dataclasses.replace(
                 cfg,
-                presence_threshold=max(0.05, min(0.95, p_thr)),
+                present_threshold=max(0.05, min(0.95, p_thr)),
                 active_high_threshold=max(0.05, min(0.95, a_thr)),
                 active_low_threshold=max(0.03, min(0.90, min(cfg.active_low_threshold, a_thr * 0.72))),
             )
@@ -274,7 +274,7 @@ class TemporalS1Server:
             "total_ms": round(total_ms, 2),
             "decoding_tokens": 0,
             "thresholds": {
-                "presence": round(float(cfg.presence_threshold), 3),
+                "presence": round(float(cfg.present_threshold), 3),
                 "active_high": round(float(cfg.active_high_threshold), 3),
                 "active_low": round(float(cfg.active_low_threshold), 3),
             },
@@ -316,7 +316,7 @@ class TemporalS1Server:
                 "warmup_ms": self.warmup_ms,
                 "requests_served": self.requests_served,
                 "default_thresholds": {
-                    "presence": round(float(self.head.config.presence_threshold), 3),
+                    "presence": round(float(self.head.config.present_threshold), 3),
                     "active_high": round(float(self.head.config.active_high_threshold), 3),
                 },
             }
