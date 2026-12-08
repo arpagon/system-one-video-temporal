@@ -50,6 +50,8 @@ image = (
         "pillow",
         "huggingface_hub",
     )
+    .pip_install("xgrammar")
+    .pip_install("torchvision", "av", "einops")
     .env(
         {
             "HF_HOME": "/cache/hf",

@@ -461,6 +461,209 @@ def load_charades_csv_records(
     return records
 
 
+def load_timer1_train_records(
+    json_path: str | Path,
+    videos_dir: str | Path,
+    *,
+    max_duration_s: float = 150.0,
+    min_duration_s: float = 4.0,
+    max_videos: int | None = None,
+) -> list[dict[str, Any]]:
+    """Parse xiaomi-research/Time-R1 train_2k5.json paired with Boshenxx/TimeR1-Dataset TimeRFT_data videos."""
+    videos_dir = Path(videos_dir)
+    # Build filename -> path index recursively in case zip extracts into nested subfolder
+    mp4_index = {p.name: p for p in videos_dir.rglob("*.mp4")}
+    raw = json.loads(Path(json_path).read_text(encoding="utf-8"))
+
+    by_vid: dict[str, dict[str, Any]] = {}
+    for row in raw:
+        vname = Path(str(row.get("video", ""))).name
+        vpath = mp4_index.get(vname)
+        if vpath is None:
+            continue
+        dur = float(row.get("duration") or 0.0)
+        if dur < min_duration_s or dur > max_duration_s:
+            continue
+        ts = row.get("timestamp")
+        sent = str(row.get("sentence") or "").strip()
+        if not sent or not isinstance(ts, list) or len(ts) != 2:
+            continue
+        s, e = float(ts[0]), float(ts[1])
+        s = max(0.0, min(dur, s))
+        e = max(0.0, min(dur, e))
+        if e - s < 0.8:
+            continue
+        qid = str(row.get("qid") or "")
+        cat = qid.split("|")[1] if "|" in qid else "general"
+        vid = vpath.stem
+        if vid not in by_vid:
+            by_vid[vid] = {
+                "video_id": vid,
+                "source": "timer1_train",
+                "duration": dur,
+                "category": cat,
+                "video_path": str(vpath),
+                "activities": [],
+            }
+        by_vid[vid]["activities"].append((sent, TemporalSpan(s, e)))
+
+    records = [by_vid[k] for k in sorted(by_vid)]
+    if max_videos is not None:
+        records = records[:max_videos]
+    return records
+
+
+def load_tvgbench_records(
+    json_path: str | Path,
+    videos_dir: str | Path,
+    *,
+    max_duration_s: float = 180.0,
+    min_duration_s: float = 4.0,
+    max_videos: int | None = None,
+) -> list[dict[str, Any]]:
+    """Parse xiaomi-research/Time-R1 tvgbench.json paired with Boshenxx/TimeR1-Dataset TVGBench videos."""
+    videos_dir = Path(videos_dir)
+    mp4_index = {p.name: p for p in videos_dir.rglob("*.mp4")}
+    raw = json.loads(Path(json_path).read_text(encoding="utf-8"))
+
+    by_vid: dict[str, dict[str, Any]] = {}
+    for row in raw:
+        vname = Path(str(row.get("path", ""))).name
+        vpath = mp4_index.get(vname)
+        if vpath is None:
+            continue
+        dur = float(row.get("duration") or 0.0)
+        if dur < min_duration_s or dur > max_duration_s:
+            continue
+        ans = str(row.get("answer") or "").strip()
+        q = str(row.get("question") or "").strip()
+        if not q or "-" not in ans:
+            continue
+        parts = ans.split("-", 1)
+        s = parse_timestamp_str(parts[0])
+        e = parse_timestamp_str(parts[1])
+        if s is None or e is None:
+            continue
+        s = max(0.0, min(dur, s))
+        e = max(0.0, min(dur, e))
+        if e - s < 0.8:
+            continue
+        cat = str(row.get("dataset_name") or "general")
+        vid = vpath.stem
+        if vid not in by_vid:
+            by_vid[vid] = {
+                "video_id": vid,
+                "source": f"tvgbench_{cat}",
+                "duration": dur,
+                "category": cat,
+                "video_path": str(vpath),
+                "activities": [],
+            }
+        by_vid[vid]["activities"].append((q, TemporalSpan(s, e)))
+
+    records = [by_vid[k] for k in sorted(by_vid)]
+    if max_videos is not None:
+        records = records[:max_videos]
+    return records
+
+
+def build_composed_multi_examples(
+    pos_examples: list[TemporalExample],
+    out_dir: str | Path,
+    *,
+    num_multi: int,
+    split: str,
+    seed: int = 42,
+    max_occ_dur_s: float = 8.0,
+    max_dist_dur_s: float = 8.0,
+) -> list[TemporalExample]:
+    """Deterministically compose 2- or 3-occurrence clips strictly from within `pos_examples` (no split leakage)."""
+    rng = random.Random(seed)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    candidates = [ex for ex in pos_examples if ex.video_path and ex.gold_spans]
+    if len(candidates) < 2 or num_multi <= 0:
+        return []
+
+    by_cat: dict[str, list[TemporalExample]] = defaultdict(list)
+    for ex in candidates:
+        by_cat[ex.category].append(ex)
+
+    shuffled = list(candidates)
+    rng.shuffle(shuffled)
+    multi_examples: list[TemporalExample] = []
+
+    for idx in range(num_multi):
+        target_ex = shuffled[idx % len(shuffled)]
+        # Prefer distractor from the SAME category (and different video_id) so the visual transition is realistic.
+        same_cat = [e for e in by_cat[target_ex.category] if e.video_id != target_ex.video_id]
+        pool = same_cat if same_cat else [e for e in candidates if e.video_id != target_ex.video_id]
+        if not pool:
+            continue
+        dist_ex = rng.choice(pool)
+        t_sp = target_ex.gold_spans[0]
+        t_dur = min(max_occ_dur_s, max(2.0, t_sp.duration))
+        t_end = min(target_ex.duration, t_sp.start + t_dur)
+        if t_end - t_sp.start < 1.5:
+            continue
+
+        n_occ = 2 if (idx % 3 != 2) else 3
+        segs: list[tuple[str, float, float, bool]] = []
+        d_chunk = min(max_dist_dur_s, max(2.0, dist_ex.duration / (n_occ + 1.5)))
+        for k in range(n_occ):
+            d_s = min(max(0.0, dist_ex.duration - d_chunk), k * d_chunk)
+            d_e = min(dist_ex.duration, d_s + d_chunk)
+            if d_e - d_s >= 1.2:
+                segs.append((str(dist_ex.video_path), d_s, d_e, False))
+            segs.append((str(target_ex.video_path), t_sp.start, t_end, True))
+        # Trailing distractor on half the clips so events don't always end at clip end
+        if idx % 2 == 0 and dist_ex.duration >= 3.0:
+            tail_dur = min(5.0, dist_ex.duration * 0.25)
+            segs.append((str(dist_ex.video_path), max(0.0, dist_ex.duration - tail_dur), dist_ex.duration, False))
+
+        out_mp4 = out_dir / f"{split}_multi_{idx:04d}.mp4"
+        if out_mp4.is_file():
+            # Reconstruct exact spans deterministically from segment durations without re-encoding
+            comp_dur = probe_video_duration(out_mp4)
+            cursor = 0.0
+            comp_spans: list[TemporalSpan] = []
+            for _, s, e, is_t in segs:
+                seg_d = e - s
+                if is_t:
+                    comp_spans.append(TemporalSpan(round(cursor, 3), round(cursor + seg_d, 3)))
+                cursor += seg_d
+            comp_spans = normalize_spans(comp_spans, duration=comp_dur)
+            mp4_path = str(out_mp4)
+        else:
+            try:
+                mp4_path, comp_dur, comp_spans = compose_multi_occurrence_sequence(segs, out_mp4)
+            except Exception as exc:
+                print(f"  [warn] skipping composed multi {idx}: {exc}")
+                continue
+
+        if len(comp_spans) < 2:
+            continue
+        multi_examples.append(
+            TemporalExample(
+                example_id=f"{target_ex.source}_{split}_multi_{idx:04d}",
+                video_id=f"{split}_composed_multi_{idx:04d}",
+                source=f"{target_ex.source}_multi",
+                duration=comp_dur,
+                query=target_ex.query,
+                gold_spans=comp_spans,
+                category=target_ex.category,
+                split=split,
+                kind="multi",
+                video_path=mp4_path,
+                metadata={
+                    "composed_from": [target_ex.video_id, dist_ex.video_id],
+                    "num_occurrences": len(comp_spans),
+                },
+            )
+        )
+    return multi_examples
+
+
 def save_examples_jsonl(examples: list[TemporalExample], path: str | Path) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

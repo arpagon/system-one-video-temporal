@@ -287,6 +287,9 @@ def parse_generative_ranges(
 
     spans: list[TemporalSpan] = []
     valid_items = True
+    # Also accept a bare 2-number interval [start, end] fairly (mark exact_raw unchanged if clean JSON).
+    if len(parsed) == 2 and all(isinstance(x, (int, float)) for x in parsed):
+        parsed = [parsed]
     for item in parsed:
         if isinstance(item, (list, tuple)) and len(item) == 2:
             try:

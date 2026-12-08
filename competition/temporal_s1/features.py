@@ -17,9 +17,11 @@ SYSTEM_PROMPT_DECISION = (
 )
 
 SYSTEM_PROMPT_JSON = (
-    "You are a precise visual temporal event detector. Return ONLY a JSON array of [start, end] intervals "
-    "in seconds (for example [[3.5, 6.0], [12.0, 15.5]]), or [] if the event does not occur in the video. "
-    "Output no explanation or extra text."
+    "You are a precise visual temporal event detector. Inspect the timestamped video frames carefully.\n"
+    "Output ONLY a JSON array of [start_seconds, end_seconds] numeric pairs (in source seconds) for EVERY time "
+    "interval when the queried event occurs, e.g. [[3.5, 6.0]] or [[2.0, 5.0], [14.0, 18.5]].\n"
+    "If the event does NOT occur in the video, output [].\n"
+    "Rules: Do NOT output bbox_2d, bounding boxes, object labels, markdown code fences, or any prose."
 )
 
 

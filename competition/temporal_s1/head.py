@@ -305,7 +305,7 @@ class TemporalDecisionHead(nn.Module):
         weights_path = os.path.join(load_directory, HEAD_WEIGHTS_NAME)
         with open(config_path, encoding="utf-8") as f:
             cfg = TemporalDecisionConfig.from_dict(json.load(f))
-        model = cls(cfg)
+        model = cls(cfg).to(map_location)
         state = safetensors_load_file(weights_path, device=str(map_location))
         model.load_state_dict(state, strict=True)
         return model

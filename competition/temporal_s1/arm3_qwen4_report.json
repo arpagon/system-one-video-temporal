@@ -1,0 +1,1439 @@
+{
+  "model": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "gpu": "NVIDIA B200",
+  "dataset": {
+    "source_train_val": "Boshenxx/TimeR1-Dataset (TimeRFT_data.zip, Apache-2.0)",
+    "source_test": "Boshenxx/TimeR1-Dataset (TVGBench.zip, Apache-2.0, OOD sealed)",
+    "splits": {
+      "train": 880,
+      "val": 190,
+      "test": 288
+    },
+    "manifest_sha256": {
+      "train": "291711fb30816903dce9aca9725db6132aab8aa0aec4334f1535794382c6ad07",
+      "val": "24100a83d4c56a8bb99d399e961e36ae9b9c6eb286ff90dfec5f3ad3eedda575",
+      "test": "b8b368071d78a3b664b37b72e606f9cc4747999e131b57a090fb0ae9446dc904"
+    }
+  },
+  "calibration": {
+    "temperature_present": 3.8501,
+    "temperature_active": 2.246,
+    "temperature_boundary": 0.4941,
+    "nll_present_before": 0.5515,
+    "nll_present_after": 0.2174,
+    "nll_active_before": 0.4528,
+    "nll_active_after": 0.3376,
+    "thresholds": {
+      "present": 0.65,
+      "active_high": 0.45,
+      "active_low": 0.25
+    }
+  },
+  "arm3_head_latency_p50_ms": 0.169,
+  "arm3_warm_total_p50_ms": 150.59,
+  "arm3_warm_total_p95_ms": 166.82,
+  "arm3_full_sealed_test": {
+    "count": 288,
+    "counts_by_kind": {
+      "positive": 164,
+      "absent": 124,
+      "single": 123,
+      "multi": 41
+    },
+    "event_micro": {
+      "iou_0.3": {
+        "precision": 0.4083,
+        "recall": 0.4495,
+        "f1": 0.4279,
+        "tp": 98,
+        "fp": 142,
+        "fn": 120
+      },
+      "iou_0.5": {
+        "precision": 0.2875,
+        "recall": 0.3165,
+        "f1": 0.3013,
+        "tp": 69,
+        "fp": 171,
+        "fn": 149
+      },
+      "iou_0.7": {
+        "precision": 0.2208,
+        "recall": 0.2431,
+        "f1": 0.2314,
+        "tp": 53,
+        "fp": 187,
+        "fn": 165
+      }
+    },
+    "by_kind": {
+      "single": {
+        "iou_0.3": {
+          "precision": 0.3023,
+          "recall": 0.3171,
+          "f1": 0.3095,
+          "tp": 39,
+          "fp": 90,
+          "fn": 84
+        },
+        "iou_0.5": {
+          "precision": 0.1783,
+          "recall": 0.187,
+          "f1": 0.1825,
+          "tp": 23,
+          "fp": 106,
+          "fn": 100
+        },
+        "iou_0.7": {
+          "precision": 0.1163,
+          "recall": 0.122,
+          "f1": 0.119,
+          "tp": 15,
+          "fp": 114,
+          "fn": 108
+        }
+      },
+      "multi": {
+        "iou_0.3": {
+          "precision": 0.7564,
+          "recall": 0.6211,
+          "f1": 0.6821,
+          "tp": 59,
+          "fp": 19,
+          "fn": 36
+        },
+        "iou_0.5": {
+          "precision": 0.5897,
+          "recall": 0.4842,
+          "f1": 0.5318,
+          "tp": 46,
+          "fp": 32,
+          "fn": 49
+        },
+        "iou_0.7": {
+          "precision": 0.4872,
+          "recall": 0.4,
+          "f1": 0.4393,
+          "tp": 38,
+          "fp": 40,
+          "fn": 57
+        }
+      },
+      "absent": {
+        "iou_0.3": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 33,
+          "fn": 0
+        },
+        "iou_0.5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 33,
+          "fn": 0
+        },
+        "iou_0.7": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 33,
+          "fn": 0
+        }
+      }
+    },
+    "positive_r1": {
+      "r1_at_0.3": 0.3963,
+      "r1_at_0.5": 0.2683,
+      "r1_at_0.7": 0.2073
+    },
+    "abstention": {
+      "absent_fp_rate": 0.2016,
+      "absent_accuracy": 0.7984,
+      "fp_intervals_per_video_hour": 13.15
+    },
+    "boundary_at_0.5": {
+      "mean_matched_iou": 0.8299,
+      "median_abs_err_s": 0.304,
+      "p90_abs_err_s": 3.078
+    },
+    "calibration": {
+      "presence_accuracy": 0.7778,
+      "presence_brier": 0.1711,
+      "presence_ece": 0.1292,
+      "span_0.5_brier": 0.2277,
+      "span_0.5_ece": 0.2707
+    },
+    "operational": {
+      "raw_valid_rate": 1.0,
+      "latency_mean_ms": 148.23,
+      "latency_p50_ms": 150.59,
+      "latency_p95_ms": 166.82
+    }
+  },
+  "comparison_60_matched": {
+    "arm1a_base_nothink": {
+      "count": 60,
+      "counts_by_kind": {
+        "positive": 40,
+        "absent": 20,
+        "single": 25,
+        "multi": 15
+      },
+      "event_micro": {
+        "iou_0.3": {
+          "precision": 0.6667,
+          "recall": 0.0339,
+          "f1": 0.0645,
+          "tp": 2,
+          "fp": 1,
+          "fn": 57
+        },
+        "iou_0.5": {
+          "precision": 0.6667,
+          "recall": 0.0339,
+          "f1": 0.0645,
+          "tp": 2,
+          "fp": 1,
+          "fn": 57
+        },
+        "iou_0.7": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 3,
+          "fn": 59
+        }
+      },
+      "by_kind": {
+        "single": {
+          "iou_0.3": {
+            "precision": 0.6667,
+            "recall": 0.08,
+            "f1": 0.1429,
+            "tp": 2,
+            "fp": 1,
+            "fn": 23
+          },
+          "iou_0.5": {
+            "precision": 0.6667,
+            "recall": 0.08,
+            "f1": 0.1429,
+            "tp": 2,
+            "fp": 1,
+            "fn": 23
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 3,
+            "fn": 25
+          }
+        },
+        "multi": {
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 34
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 34
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 34
+          }
+        },
+        "absent": {
+          "iou_0.3": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "iou_0.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "iou_0.7": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "positive_r1": {
+        "r1_at_0.3": 0.05,
+        "r1_at_0.5": 0.05,
+        "r1_at_0.7": 0.0
+      },
+      "abstention": {
+        "absent_fp_rate": 0.0,
+        "absent_accuracy": 1.0,
+        "fp_intervals_per_video_hour": 0.0
+      },
+      "boundary_at_0.5": {
+        "mean_matched_iou": 0.6439,
+        "median_abs_err_s": 1.3,
+        "p90_abs_err_s": 3.05
+      },
+      "calibration": {
+        "presence_accuracy": 0.3833,
+        "presence_brier": 0.6167,
+        "presence_ece": 0.6167,
+        "span_0.5_brier": 0.3333,
+        "span_0.5_ece": 0.3333
+      },
+      "operational": {
+        "raw_valid_rate": 0.9667,
+        "latency_mean_ms": 486.97,
+        "latency_p50_ms": 261.09,
+        "latency_p95_ms": 1597.29
+      }
+    },
+    "arm3_frozen_qwen4_head": {
+      "count": 60,
+      "counts_by_kind": {
+        "positive": 40,
+        "absent": 20,
+        "single": 25,
+        "multi": 15
+      },
+      "event_micro": {
+        "iou_0.3": {
+          "precision": 0.4333,
+          "recall": 0.4407,
+          "f1": 0.437,
+          "tp": 26,
+          "fp": 34,
+          "fn": 33
+        },
+        "iou_0.5": {
+          "precision": 0.3667,
+          "recall": 0.3729,
+          "f1": 0.3697,
+          "tp": 22,
+          "fp": 38,
+          "fn": 37
+        },
+        "iou_0.7": {
+          "precision": 0.3167,
+          "recall": 0.322,
+          "f1": 0.3193,
+          "tp": 19,
+          "fp": 41,
+          "fn": 40
+        }
+      },
+      "by_kind": {
+        "single": {
+          "iou_0.3": {
+            "precision": 0.1364,
+            "recall": 0.12,
+            "f1": 0.1277,
+            "tp": 3,
+            "fp": 19,
+            "fn": 22
+          },
+          "iou_0.5": {
+            "precision": 0.1364,
+            "recall": 0.12,
+            "f1": 0.1277,
+            "tp": 3,
+            "fp": 19,
+            "fn": 22
+          },
+          "iou_0.7": {
+            "precision": 0.0909,
+            "recall": 0.08,
+            "f1": 0.0851,
+            "tp": 2,
+            "fp": 20,
+            "fn": 23
+          }
+        },
+        "multi": {
+          "iou_0.3": {
+            "precision": 0.7419,
+            "recall": 0.6765,
+            "f1": 0.7077,
+            "tp": 23,
+            "fp": 8,
+            "fn": 11
+          },
+          "iou_0.5": {
+            "precision": 0.6129,
+            "recall": 0.5588,
+            "f1": 0.5846,
+            "tp": 19,
+            "fp": 12,
+            "fn": 15
+          },
+          "iou_0.7": {
+            "precision": 0.5484,
+            "recall": 0.5,
+            "f1": 0.5231,
+            "tp": 17,
+            "fp": 14,
+            "fn": 17
+          }
+        },
+        "absent": {
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 7,
+            "fn": 0
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 7,
+            "fn": 0
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 7,
+            "fn": 0
+          }
+        }
+      },
+      "positive_r1": {
+        "r1_at_0.3": 0.325,
+        "r1_at_0.5": 0.25,
+        "r1_at_0.7": 0.225
+      },
+      "abstention": {
+        "absent_fp_rate": 0.15,
+        "absent_accuracy": 0.85,
+        "fp_intervals_per_video_hour": 17.83
+      },
+      "boundary_at_0.5": {
+        "mean_matched_iou": 0.8749,
+        "median_abs_err_s": 0.302,
+        "p90_abs_err_s": 1.629
+      },
+      "calibration": {
+        "presence_accuracy": 0.7667,
+        "presence_brier": 0.1786,
+        "presence_ece": 0.1557,
+        "span_0.5_brier": 0.2185,
+        "span_0.5_ece": 0.2156
+      },
+      "operational": {
+        "raw_valid_rate": 1.0,
+        "latency_mean_ms": 152.12,
+        "latency_p50_ms": 150.55,
+        "latency_p95_ms": 178.38
+      }
+    }
+  },
+  "comparison_18_matched": {
+    "arm1b_base_thinking": {
+      "count": 18,
+      "counts_by_kind": {
+        "positive": 12,
+        "absent": 6,
+        "single": 6,
+        "multi": 6
+      },
+      "event_micro": {
+        "iou_0.3": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 19
+        },
+        "iou_0.5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 19
+        },
+        "iou_0.7": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 19
+        }
+      },
+      "by_kind": {
+        "single": {
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 6
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 6
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 6
+          }
+        },
+        "multi": {
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 13
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 13
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 13
+          }
+        },
+        "absent": {
+          "iou_0.3": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "iou_0.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "iou_0.7": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "positive_r1": {
+        "r1_at_0.3": 0.0,
+        "r1_at_0.5": 0.0,
+        "r1_at_0.7": 0.0
+      },
+      "abstention": {
+        "absent_fp_rate": 0.0,
+        "absent_accuracy": 1.0,
+        "fp_intervals_per_video_hour": 0.0
+      },
+      "boundary_at_0.5": {
+        "mean_matched_iou": 0.0,
+        "median_abs_err_s": null,
+        "p90_abs_err_s": null
+      },
+      "calibration": {
+        "presence_accuracy": 0.3333,
+        "presence_brier": 0.6667,
+        "presence_ece": 0.6667,
+        "span_0.5_brier": null,
+        "span_0.5_ece": null
+      },
+      "operational": {
+        "raw_valid_rate": 0.0,
+        "latency_mean_ms": 30832.03,
+        "latency_p50_ms": 37144.17,
+        "latency_p95_ms": 59118.04
+      }
+    },
+    "arm3_frozen_qwen4_head": {
+      "count": 18,
+      "counts_by_kind": {
+        "positive": 12,
+        "absent": 6,
+        "single": 6,
+        "multi": 6
+      },
+      "event_micro": {
+        "iou_0.3": {
+          "precision": 0.4375,
+          "recall": 0.3684,
+          "f1": 0.4,
+          "tp": 7,
+          "fp": 9,
+          "fn": 12
+        },
+        "iou_0.5": {
+          "precision": 0.3125,
+          "recall": 0.2632,
+          "f1": 0.2857,
+          "tp": 5,
+          "fp": 11,
+          "fn": 14
+        },
+        "iou_0.7": {
+          "precision": 0.3125,
+          "recall": 0.2632,
+          "f1": 0.2857,
+          "tp": 5,
+          "fp": 11,
+          "fn": 14
+        }
+      },
+      "by_kind": {
+        "single": {
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 6,
+            "fn": 6
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 6,
+            "fn": 6
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 6,
+            "fn": 6
+          }
+        },
+        "multi": {
+          "iou_0.3": {
+            "precision": 0.7,
+            "recall": 0.5385,
+            "f1": 0.6087,
+            "tp": 7,
+            "fp": 3,
+            "fn": 6
+          },
+          "iou_0.5": {
+            "precision": 0.5,
+            "recall": 0.3846,
+            "f1": 0.4348,
+            "tp": 5,
+            "fp": 5,
+            "fn": 8
+          },
+          "iou_0.7": {
+            "precision": 0.5,
+            "recall": 0.3846,
+            "f1": 0.4348,
+            "tp": 5,
+            "fp": 5,
+            "fn": 8
+          }
+        },
+        "absent": {
+          "iou_0.3": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "iou_0.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "iou_0.7": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "positive_r1": {
+        "r1_at_0.3": 0.4167,
+        "r1_at_0.5": 0.25,
+        "r1_at_0.7": 0.25
+      },
+      "abstention": {
+        "absent_fp_rate": 0.0,
+        "absent_accuracy": 1.0,
+        "fp_intervals_per_video_hour": 0.0
+      },
+      "boundary_at_0.5": {
+        "mean_matched_iou": 0.9028,
+        "median_abs_err_s": 0.268,
+        "p90_abs_err_s": 0.536
+      },
+      "calibration": {
+        "presence_accuracy": 0.8333,
+        "presence_brier": 0.1064,
+        "presence_ece": 0.1835,
+        "span_0.5_brier": 0.2184,
+        "span_0.5_ece": 0.3439
+      },
+      "operational": {
+        "raw_valid_rate": 1.0,
+        "latency_mean_ms": 149.02,
+        "latency_p50_ms": 149.0,
+        "latency_p95_ms": 161.59
+      }
+    }
+  },
+  "train_history": [
+    {
+      "epoch": 2,
+      "train_loss": 1.5015,
+      "val_f1_0.3": 0.257,
+      "val_f1_0.5": 0.1564,
+      "val_absent_acc": 1.0,
+      "val_brier": 0.0609
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.3366,
+      "val_f1_0.3": 0.5199,
+      "val_f1_0.5": 0.296,
+      "val_absent_acc": 0.975,
+      "val_brier": 0.062
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.2059,
+      "val_f1_0.3": 0.4274,
+      "val_f1_0.5": 0.2849,
+      "val_absent_acc": 0.9,
+      "val_brier": 0.0646
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.9724,
+      "val_f1_0.3": 0.4214,
+      "val_f1_0.5": 0.2767,
+      "val_absent_acc": 0.9,
+      "val_brier": 0.0725
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.8178,
+      "val_f1_0.3": 0.5,
+      "val_f1_0.5": 0.3656,
+      "val_absent_acc": 0.8625,
+      "val_brier": 0.0725
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.6799,
+      "val_f1_0.3": 0.511,
+      "val_f1_0.5": 0.3352,
+      "val_absent_acc": 0.875,
+      "val_brier": 0.0762
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.4879,
+      "val_f1_0.3": 0.4751,
+      "val_f1_0.5": 0.3591,
+      "val_absent_acc": 0.8875,
+      "val_brier": 0.0701
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.3611,
+      "val_f1_0.3": 0.4228,
+      "val_f1_0.5": 0.3089,
+      "val_absent_acc": 0.875,
+      "val_brier": 0.0777
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.2377,
+      "val_f1_0.3": 0.4239,
+      "val_f1_0.5": 0.3098,
+      "val_absent_acc": 0.9125,
+      "val_brier": 0.0893
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.1704,
+      "val_f1_0.3": 0.4389,
+      "val_f1_0.5": 0.3222,
+      "val_absent_acc": 0.8875,
+      "val_brier": 0.0754
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.119,
+      "val_f1_0.3": 0.4107,
+      "val_f1_0.5": 0.304,
+      "val_absent_acc": 0.8875,
+      "val_brier": 0.0719
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.1002,
+      "val_f1_0.3": 0.4132,
+      "val_f1_0.5": 0.3306,
+      "val_absent_acc": 0.9,
+      "val_brier": 0.0763
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.0942,
+      "val_f1_0.3": 0.4329,
+      "val_f1_0.5": 0.3342,
+      "val_absent_acc": 0.9,
+      "val_brier": 0.0758
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.0921,
+      "val_f1_0.3": 0.4389,
+      "val_f1_0.5": 0.3333,
+      "val_absent_acc": 0.9,
+      "val_brier": 0.077
+    }
+  ],
+  "arm1a_samples": [
+    {
+      "id": "tvgbench_hirest_test_-DiQNHSyUfs_p0",
+      "kind": "single",
+      "query": "slip tissue inbag and seal it",
+      "gold": [
+        [
+          32.07,
+          48.07
+        ]
+      ],
+      "raw": "[]",
+      "parsed": [],
+      "ms": 7816.8
+    },
+    {
+      "id": "tvgbench_general_test_00d9a297-d967-4d28-8e5a-6b891814ec65_p0",
+      "kind": "single",
+      "query": "Where was the piece of meat before I picked it up?",
+      "gold": [
+        [
+          108.72,
+          111.72
+        ]
+      ],
+      "raw": "[\n    [25.5, 30.1]\n]",
+      "parsed": [
+        [
+          25.5,
+          30.1
+        ]
+      ],
+      "ms": 1586.4
+    },
+    {
+      "id": "tvgbench_charades_test_02DPI_p0",
+      "kind": "single",
+      "query": "person drinking water from a glass.",
+      "gold": [
+        [
+          23.4,
+          30.5
+        ]
+      ],
+      "raw": "[[24.0, 34.0]]",
+      "parsed": [
+        [
+          24.0,
+          34.0
+        ]
+      ],
+      "ms": 1114.6
+    },
+    {
+      "id": "tvgbench_general_test_09fb5412-80b9-49f0-841b-561a331ced64_p0",
+      "kind": "single",
+      "query": "where is my seat?",
+      "gold": [
+        [
+          30.05,
+          37.31
+        ]
+      ],
+      "raw": "[]",
+      "parsed": [],
+      "ms": 271.7
+    },
+    {
+      "id": "tvgbench_charades_test_0A8CF_p0",
+      "kind": "single",
+      "query": "person drinks from a glass of water.",
+      "gold": [
+        [
+          25.5,
+          32.17
+        ]
+      ],
+      "raw": "[27.5, 32.0]",
+      "parsed": [
+        [
+          27.5,
+          32.0
+        ]
+      ],
+      "ms": 1080.5
+    },
+    {
+      "id": "tvgbench_general_test_1cac2aa7-4f65-4a50-88b9-e1f6e5c927f8_p0",
+      "kind": "single",
+      "query": "How many plates did I pick from the cupboard?",
+      "gold": [
+        [
+          21.65,
+          28.61
+        ]
+      ],
+      "raw": "[]",
+      "parsed": [],
+      "ms": 255.9
+    },
+    {
+      "id": "tvgbench_hirest_test_8KWG-HxHcbE_p0",
+      "kind": "multi",
+      "query": "add salt and mix well",
+      "gold": [
+        [
+          0.9,
+          13.9
+        ],
+        [
+          20.44,
+          38.44
+        ]
+      ],
+      "raw": "[]",
+      "parsed": [],
+      "ms": 247.4
+    },
+    {
+      "id": "tvgbench_charades_test_multi_0000",
+      "kind": "multi",
+      "query": "person takes things out of a box.",
+      "gold": [
+        [
+          3.92,
+          11.92
+        ],
+        [
+          15.83,
+          23.83
+        ]
+      ],
+      "raw": "[]",
+      "parsed": [],
+      "ms": 226.6
+    },
+    {
+      "id": "tvgbench_charades_test_multi_0001",
+      "kind": "multi",
+      "query": "person grabs a cup turns off the light.",
+      "gold": [
+        [
+          4.65,
+          8.14
+        ],
+        [
+          12.8,
+          16.29
+        ]
+      ],
+      "raw": "[]",
+      "parsed": [],
+      "ms": 262.8
+    },
+    {
+      "id": "tvgbench_general_test_multi_0002",
+      "kind": "multi",
+      "query": "How many red cups are on the floor?",
+      "gold": [
+        [
+          8.0,
+          13.04
+        ],
+        [
+          21.04,
+          26.08
+        ],
+        [
+          34.08,
+          39.12
+        ]
+      ],
+      "raw": "[]",
+      "parsed": [],
+      "ms": 252.0
+    }
+  ],
+  "arm1b_samples": [
+    {
+      "id": "tvgbench_hirest_test_-DiQNHSyUfs_p0",
+      "kind": "single",
+      "query": "slip tissue inbag and seal it",
+      "gold": [
+        [
+          32.07,
+          48.07
+        ]
+      ],
+      "raw": "The user wants to detect the event \"slip tissue inbag and seal it\" (put the tissue in the bag and seal it).\n\nLooking at the frames:\n- 0.0s to 16.2s: The boy is talking, gesturing, ",
+      "parsed": [],
+      "ms": 58335.4
+    },
+    {
+      "id": "tvgbench_general_test_00d9a297-d967-4d28-8e5a-6b891814ec65_p0",
+      "kind": "single",
+      "query": "Where was the piece of meat before I picked it up?",
+      "gold": [
+        [
+          108.72,
+          111.72
+        ]
+      ],
+      "raw": "The query is \"Where was the piece of meat before I picked it up?\" This is a question about the location of the meat before it was picked up. The task is to identify the time interv",
+      "parsed": [],
+      "ms": 38760.9
+    },
+    {
+      "id": "tvgbench_charades_test_02DPI_p0",
+      "kind": "single",
+      "query": "person drinking water from a glass.",
+      "gold": [
+        [
+          23.4,
+          30.5
+        ]
+      ],
+      "raw": "The user wants me to identify intervals where a person is drinking water from a glass. Let me look through the frames carefully.\n\nLooking at the frames: a man in a red sleeveless s",
+      "parsed": [],
+      "ms": 35060.2
+    },
+    {
+      "id": "tvgbench_general_test_09fb5412-80b9-49f0-841b-561a331ced64_p0",
+      "kind": "single",
+      "query": "where is my seat?",
+      "gold": [
+        [
+          30.05,
+          37.31
+        ]
+      ],
+      "raw": "The query is \"where is my seat?\" This is a question/event that would likely be expressed verbally or through gesture. Looking at the video frames, I need to determine if there's an",
+      "parsed": [],
+      "ms": 37306.4
+    },
+    {
+      "id": "tvgbench_charades_test_0A8CF_p0",
+      "kind": "single",
+      "query": "person drinks from a glass of water.",
+      "gold": [
+        [
+          25.5,
+          32.17
+        ]
+      ],
+      "raw": "The user wants to find the time intervals where the person drinks from a glass of water. Let me look at the frames.\n\nFrom 0.5s to about 26s, the person is writing on paper at the d",
+      "parsed": [],
+      "ms": 20499.4
+    },
+    {
+      "id": "tvgbench_general_test_1cac2aa7-4f65-4a50-88b9-e1f6e5c927f8_p0",
+      "kind": "single",
+      "query": "How many plates did I pick from the cupboard?",
+      "gold": [
+        [
+          21.65,
+          28.61
+        ]
+      ],
+      "raw": "The question asks \"How many plates did I take out of the cupboard?\" I need to check the video frames to see if there's any action of taking plates out of the cupboard.\n\nLooking at ",
+      "parsed": [],
+      "ms": 36981.9
+    },
+    {
+      "id": "tvgbench_hirest_test_8KWG-HxHcbE_p0",
+      "kind": "multi",
+      "query": "add salt and mix well",
+      "gold": [
+        [
+          0.9,
+          13.9
+        ],
+        [
+          20.44,
+          38.44
+        ]
+      ],
+      "raw": "The user wants to find the time intervals where the action \"add salt and mix well\" occurs. Let me look at the video frames.\n\nLooking at the frames: around 128-131 seconds, olive oi",
+      "parsed": [],
+      "ms": 39532.4
+    },
+    {
+      "id": "tvgbench_charades_test_multi_0000",
+      "kind": "multi",
+      "query": "person takes things out of a box.",
+      "gold": [
+        [
+          3.92,
+          11.92
+        ],
+        [
+          15.83,
+          23.83
+        ]
+      ],
+      "raw": "The user wants intervals where a person takes things out of a box. Let me examine the frames.\n\nFrames 0-4s: person in red plaid shirt at a closet/door, no box visible being unpacke",
+      "parsed": [],
+      "ms": 38175.6
+    },
+    {
+      "id": "tvgbench_charades_test_multi_0001",
+      "kind": "multi",
+      "query": "person grabs a cup turns off the light.",
+      "gold": [
+        [
+          4.65,
+          8.14
+        ],
+        [
+          12.8,
+          16.29
+        ]
+      ],
+      "raw": "The user wants intervals where \"person grabs a cup turns off the light\". Let me look at the frames.\n\nFrames 0.5-5.5s: person sitting on floor in a room with tapestry, reaching towa",
+      "parsed": [],
+      "ms": 63553.0
+    },
+    {
+      "id": "tvgbench_general_test_multi_0002",
+      "kind": "multi",
+      "query": "How many red cups are on the floor?",
+      "gold": [
+        [
+          8.0,
+          13.04
+        ],
+        [
+          21.04,
+          26.08
+        ],
+        [
+          34.08,
+          39.12
+        ]
+      ],
+      "raw": "The query asks \"How many red cups are on the floor?\" This is a counting question, not an event that occurs over time. However, the task is to detect time intervals when the queried",
+      "parsed": [],
+      "ms": 38138.1
+    }
+  ],
+  "arm3_samples": [
+    {
+      "id": "tvgbench_hirest_test_-DiQNHSyUfs_p0",
+      "kind": "single",
+      "query": "slip tissue inbag and seal it",
+      "gold": [
+        [
+          32.07,
+          48.07
+        ]
+      ],
+      "p_present": 0.9568,
+      "pred_spans": [
+        {
+          "start": 9.214,
+          "end": 39.498,
+          "p": 0.4648
+        }
+      ],
+      "total_ms": 147.29693474997418
+    },
+    {
+      "id": "tvgbench_general_test_00d9a297-d967-4d28-8e5a-6b891814ec65_p0",
+      "kind": "single",
+      "query": "Where was the piece of meat before I picked it up?",
+      "gold": [
+        [
+          108.72,
+          111.72
+        ]
+      ],
+      "p_present": 0.8952,
+      "pred_spans": [
+        {
+          "start": 18.031,
+          "end": 21.597,
+          "p": 0.3818
+        },
+        {
+          "start": 80.018,
+          "end": 91.595,
+          "p": 0.3551
+        },
+        {
+          "start": 129.467,
+          "end": 148.181,
+          "p": 0.4202
+        }
+      ],
+      "total_ms": 145.17913974997043
+    },
+    {
+      "id": "tvgbench_charades_test_02DPI_p0",
+      "kind": "single",
+      "query": "person drinking water from a glass.",
+      "gold": [
+        [
+          23.4,
+          30.5
+        ]
+      ],
+      "p_present": 0.9284,
+      "pred_spans": [
+        {
+          "start": 11.05,
+          "end": 28.217,
+          "p": 0.4684
+        }
+      ],
+      "total_ms": 154.5154827499431
+    },
+    {
+      "id": "tvgbench_general_test_09fb5412-80b9-49f0-841b-561a331ced64_p0",
+      "kind": "single",
+      "query": "where is my seat?",
+      "gold": [
+        [
+          30.05,
+          37.31
+        ]
+      ],
+      "p_present": 0.1339,
+      "pred_spans": [],
+      "total_ms": 163.2461107499097
+    },
+    {
+      "id": "tvgbench_charades_test_0A8CF_p0",
+      "kind": "single",
+      "query": "person drinks from a glass of water.",
+      "gold": [
+        [
+          25.5,
+          32.17
+        ]
+      ],
+      "p_present": 0.962,
+      "pred_spans": [
+        {
+          "start": 6.804,
+          "end": 32.12,
+          "p": 0.5045
+        }
+      ],
+      "total_ms": 146.13376074997575
+    },
+    {
+      "id": "tvgbench_general_test_1cac2aa7-4f65-4a50-88b9-e1f6e5c927f8_p0",
+      "kind": "single",
+      "query": "How many plates did I pick from the cupboard?",
+      "gold": [
+        [
+          21.65,
+          28.61
+        ]
+      ],
+      "p_present": 0.8269,
+      "pred_spans": [],
+      "total_ms": 145.57550774996741
+    },
+    {
+      "id": "tvgbench_hirest_test_8KWG-HxHcbE_p0",
+      "kind": "multi",
+      "query": "add salt and mix well",
+      "gold": [
+        [
+          0.9,
+          13.9
+        ],
+        [
+          20.44,
+          38.44
+        ]
+      ],
+      "p_present": 0.8536,
+      "pred_spans": [],
+      "total_ms": 159.24624562501322
+    },
+    {
+      "id": "tvgbench_charades_test_multi_0000",
+      "kind": "multi",
+      "query": "person takes things out of a box.",
+      "gold": [
+        [
+          3.92,
+          11.92
+        ],
+        [
+          15.83,
+          23.83
+        ]
+      ],
+      "p_present": 0.9598,
+      "pred_spans": [
+        {
+          "start": 5.751,
+          "end": 7.847,
+          "p": 0.4768
+        },
+        {
+          "start": 10.923,
+          "end": 26.959,
+          "p": 0.5157
+        }
+      ],
+      "total_ms": 128.38862593743272
+    },
+    {
+      "id": "tvgbench_charades_test_multi_0001",
+      "kind": "multi",
+      "query": "person grabs a cup turns off the light.",
+      "gold": [
+        [
+          4.65,
+          8.14
+        ],
+        [
+          12.8,
+          16.29
+        ]
+      ],
+      "p_present": 0.9687,
+      "pred_spans": [
+        {
+          "start": 6.623,
+          "end": 7.123,
+          "p": 0.6266
+        },
+        {
+          "start": 8.37,
+          "end": 16.287,
+          "p": 0.7716
+        }
+      ],
+      "total_ms": 130.79860793745013
+    },
+    {
+      "id": "tvgbench_general_test_multi_0002",
+      "kind": "multi",
+      "query": "How many red cups are on the floor?",
+      "gold": [
+        [
+          8.0,
+          13.04
+        ],
+        [
+          21.04,
+          26.08
+        ],
+        [
+          34.08,
+          39.12
+        ]
+      ],
+      "p_present": 0.9583,
+      "pred_spans": [
+        {
+          "start": 21.266,
+          "end": 21.766,
+          "p": 0.5526
+        },
+        {
+          "start": 34.378,
+          "end": 39.437,
+          "p": 0.6614
+        }
+      ],
+      "total_ms": 148.5060369375475
+    }
+  ],
+  "checkpoint_volume_path": "/cache/checkpoints/arm3_qwen4_frozen_head_v1",
+  "elapsed_total_s": 1560.1
+}
