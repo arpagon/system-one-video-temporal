@@ -1,0 +1,8 @@
+gradio-client @ git+https://github.com/gradio-app/gradio@7ba15961736f4579b64d62e9e7451b09e99ce2da#subdirectory=client/python
+https://huggingface.co/buckets/gradio/pypi-previews/resolve/7ba15961736f4579b64d62e9e7451b09e99ce2da/gradio-7.0.0.dev0-py3-none-any.whl
+gradio_components @ git+https://github.com/gradio-app/gradio@7ba15961736f4579b64d62e9e7451b09e99ce2da#subdirectory=components/python
+aiortc>=1.13.0,<2.0.0
+httpx>=0.27.0
+opencv-python-headless>=4.10.0
+pillow>=10.0.0
+numpy>=1.26.0,<3.0.0
