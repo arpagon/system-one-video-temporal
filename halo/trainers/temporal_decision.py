@@ -196,8 +196,9 @@ def load_or_extract_frames(
     meta_path = fdir / "meta.json"
     if meta_path.is_file():
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        paths = meta["paths"]
-        if paths and all(Path(p).is_file() for p in paths):
+        # Resolve relative to `fdir` so frames copied to local NVMe (/tmp/frames) never fall back to slow network FS
+        paths = [fdir / Path(p).name for p in meta["paths"]]
+        if paths and paths[0].is_file():
             imgs = [Image.open(p).convert("RGB") for p in paths]
             return imgs, [float(t) for t in meta["timestamps"]], float(meta["duration"])
 
@@ -409,7 +410,7 @@ class HaloTemporalDecisionTrainer:
         assert self.model is not None and self.head is not None
         layers = resolve_language_layers(self.model)
         backbone = resolve_backbone_module(self.model)
-        with HiddenStateTap(layers, self.head.config.feature_layers) as tap:
+        with HiddenStateTap(layers, self.head.config.feature_layers, expected_dim=self.head.config.backbone_dim) as tap:
             out = backbone(**inputs, use_cache=False)
             tapped = tap.get_states(fallback_last=out.last_hidden_state)
 
@@ -435,17 +436,34 @@ class HaloTemporalDecisionTrainer:
         frames_root: Path,
         cache_dir: Path,
     ) -> dict[str, dict[str, Any]]:
-        """Extract frozen multi-layer features once per example (used for Stage 1 warm-start & Arm 3b eval)."""
+        """Extract frozen multi-layer features once per example (used for Stage 1 warm-start & Arm 3b eval).
+
+        If `cache_dir` ends with '.pt', stores/loads a single atomic bundle file (avoids network-FS small-file overhead).
+        """
         assert self.model is not None and self.head is not None
         self.model.eval()
-        cache_dir.mkdir(parents=True, exist_ok=True)
+        bundle_mode = str(cache_dir).endswith(".pt")
         loaded: dict[str, dict[str, Any]] = {}
+        if bundle_mode:
+            cache_dir.parent.mkdir(parents=True, exist_ok=True)
+            if cache_dir.is_file():
+                loaded = torch.load(cache_dir, map_location="cpu", weights_only=True)
+                if all(ex.example_id in loaded for ex in examples):
+                    msg = f"Frozen feature bundle cache hit: {len(examples)} examples from {cache_dir}"
+                    logger.info(msg)
+                    print(msg, flush=True)
+                    return loaded
+        else:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+
         n_computed = 0
         t0 = time.perf_counter()
 
         for idx, ex in enumerate(examples):
-            cpath = cache_dir / f"{ex.example_id}.pt"
-            if cpath.is_file():
+            if ex.example_id in loaded:
+                continue
+            cpath = None if bundle_mode else (cache_dir / f"{ex.example_id}.pt")
+            if cpath is not None and cpath.is_file():
                 loaded[ex.example_id] = torch.load(cpath, map_location="cpu", weights_only=True)
                 continue
             inputs, ts, dur = self._prepare_video_batch(ex, frames_root)
@@ -453,6 +471,11 @@ class HaloTemporalDecisionTrainer:
             if self.device.type == "cuda":
                 torch.cuda.synchronize()
             f_st, _, q_st, _, d_st = self._forward_video_features(inputs)
+            if f_st.shape[-1] != self.head.config.backbone_dim:
+                raise RuntimeError(
+                    f"Feature dim mismatch on {ex.example_id}: got {f_st.shape[-1]}, "
+                    f"expected head.config.backbone_dim={self.head.config.backbone_dim}"
+                )
             if self.device.type == "cuda":
                 torch.cuda.synchronize()
             prefill_ms = (time.perf_counter() - t_s) * 1000.0
@@ -465,12 +488,25 @@ class HaloTemporalDecisionTrainer:
                 "duration": float(dur),
                 "prefill_ms": float(prefill_ms),
             }
-            torch.save(rec, cpath)
+            if cpath is not None:
+                torch.save(rec, cpath)
             loaded[ex.example_id] = rec
             n_computed += 1
-            if (idx + 1) % 200 == 0 or idx + 1 == len(examples):
+            if n_computed in (1, 3, 10, 50) or (idx + 1) % 250 == 0 or idx + 1 == len(examples):
                 elapsed = time.perf_counter() - t0
-                logger.info("Frozen feature cache: %d/%d (new=%d) in %.1fs", idx + 1, len(examples), n_computed, elapsed)
+                avg_s = elapsed / max(n_computed, 1)
+                msg = (
+                    f"Frozen feature cache: {idx + 1}/{len(examples)} "
+                    f"(new={n_computed}, last_prefill={prefill_ms:.0f}ms, avg={avg_s:.2f}s/ex, elapsed={elapsed:.1f}s)"
+                )
+                logger.info(msg)
+                print(msg, flush=True)
+
+        if bundle_mode and n_computed > 0:
+            tmp_bundle = cache_dir.with_suffix(".pt.tmp")
+            torch.save(loaded, tmp_bundle)
+            tmp_bundle.replace(cache_dir)
+            print(f"Saved atomic feature bundle ({len(loaded)} items) to {cache_dir}", flush=True)
         return loaded
 
     def _collate_cached_batch(
@@ -852,13 +888,37 @@ class HaloTemporalDecisionTrainer:
 
         anchor_rows: list[dict[str, torch.Tensor]] = []
         if self.cfg.general_anchor_weight > 0.0 and self.cfg.general_anchor_every > 0:
-            anchor_rows = build_general_anchor_batches(
+            raw_anchors = build_general_anchor_batches(
                 self.processor,
                 dataset_id=self.cfg.general_anchor_dataset,
                 split=self.cfg.general_anchor_split,
-                max_rows=self.cfg.general_anchor_max_rows,
-                max_length=self.cfg.general_anchor_max_length,
+                max_rows=min(self.cfg.general_anchor_max_rows, 160),
+                max_length=min(self.cfg.general_anchor_max_length, 384),
                 seed=self.cfg.seed,
+            )
+            # Precompute frozen base-model hidden states for exact representation self-anchoring
+            # (preserves base Qwen4 math/IF/knowledge/tool behavior without lm_head bf16 CE instability).
+            backbone = resolve_backbone_module(self.model)
+            self.model.eval()
+            from contextlib import nullcontext
+
+            disable_ctx = self.model.disable_adapter() if hasattr(self.model, "disable_adapter") else nullcontext()
+            with torch.no_grad(), disable_ctx:
+                for arow in raw_anchors:
+                    ids_d = arow["input_ids"].to(self.device)
+                    am_d = arow["attention_mask"].to(self.device)
+                    h_base = backbone(input_ids=ids_d, attention_mask=am_d, use_cache=False).last_hidden_state
+                    anchor_rows.append(
+                        {
+                            "input_ids": arow["input_ids"],
+                            "attention_mask": arow["attention_mask"],
+                            "base_hidden": h_base.detach().to(torch.float16).cpu(),
+                        }
+                    )
+            logger.info("Cached %d base-model self-anchor representations for General Check preservation", len(anchor_rows))
+            print(
+                f"[Stage 2/3] Cached {len(anchor_rows)} base-model self-anchor representations (LoRA={len(self.lora_targets)} modules)",
+                flush=True,
             )
 
         param_groups = [
@@ -912,19 +972,23 @@ class HaloTemporalDecisionTrainer:
             (loss_dict["loss"] / grad_accum).backward()
             win_video_loss.append(float(loss_dict["loss"].detach().item()))
 
-            # Interleaved General-Text SFT anchor step (protects Halo General Check)
+            # Interleaved Base-Model Representation Self-Anchor (protects Halo General Check with zero lm_head NaN)
             if anchor_rows and (micro_idx % self.cfg.general_anchor_every == 0):
                 arow = anchor_rows[(micro_idx // self.cfg.general_anchor_every - 1) % len(anchor_rows)]
-                lm_out = self.model(
+                backbone = resolve_backbone_module(self.model)
+                h_tuned = backbone(
                     input_ids=arow["input_ids"].to(self.device),
                     attention_mask=arow["attention_mask"].to(self.device),
-                    labels=arow["labels"].to(self.device),
                     use_cache=False,
-                )
+                ).last_hidden_state.float()
+                h_base = arow["base_hidden"].to(device=self.device, dtype=torch.float32)
+                mse_anchor = torch.nn.functional.smooth_l1_loss(h_tuned, h_base, beta=0.5)
+                cos_anchor = (1.0 - torch.nn.functional.cosine_similarity(h_tuned, h_base, dim=-1)).mean()
+                raw_anchor = mse_anchor + cos_anchor
                 anchors_per_opt = max(1.0, grad_accum / float(self.cfg.general_anchor_every))
-                anchor_loss = self.cfg.general_anchor_weight * lm_out.loss / anchors_per_opt
+                anchor_loss = self.cfg.general_anchor_weight * raw_anchor / anchors_per_opt
                 anchor_loss.backward()
-                win_anchor_loss.append(float(lm_out.loss.detach().item()))
+                win_anchor_loss.append(float(raw_anchor.detach().item()))
 
             if micro_idx % grad_accum == 0 or micro_idx == total_micro:
                 lora_gn = (
@@ -942,6 +1006,17 @@ class HaloTemporalDecisionTrainer:
                         sum(p.grad.detach().float().pow(2).sum() for p in head_params if p.grad is not None) + 1e-12
                     ).item()
                 )
+                if not (math.isfinite(lora_gn) and math.isfinite(head_gn)):
+                    logger.warning(
+                        "Skipping non-finite optimizer step at micro_step=%d (lora_gn=%s, head_gn=%s)",
+                        micro_idx,
+                        lora_gn,
+                        head_gn,
+                    )
+                    optimizer.zero_grad(set_to_none=True)
+                    win_video_loss.clear()
+                    win_anchor_loss.clear()
+                    continue
                 if opt_step == 0:
                     if lora_params and lora_gn <= 1e-9:
                         raise RuntimeError("Zero gradient on LoRA parameters at opt_step 1! Check gradient checkpointing.")
@@ -981,6 +1056,7 @@ class HaloTemporalDecisionTrainer:
                     }
                     train_logs.append(log_row)
                     logger.info("[Halo Arm4] %s", log_row)
+                    print(f"[Halo Arm4] {log_row}", flush=True)
                     win_video_loss.clear()
                     win_anchor_loss.clear()
 

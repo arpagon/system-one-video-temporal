@@ -324,11 +324,22 @@ class HiddenStateTap:
 
     Safe under gradient checkpointing: hooks attach to outer decoder layer modules (after `GradientCheckpointingLayer`
     wraps `forward`) and overwrite `captured[slot]` on each call so recomputation never leaks references.
+    Handles Qwen4 Hyper-Connections (`hc_count=4`, where intermediate decoder layers output `[B, L, 4*D]`) by
+    differentiably mean-collapsing across the `hc_count` parallel streams back to `expected_dim` (`D`), and uses
+    `fallback_last` (`out.last_hidden_state`) for the final layer slot `-1` when provided.
     """
 
-    def __init__(self, layers: Any, layer_indices: tuple[int, ...] | list[int]) -> None:
+    def __init__(
+        self,
+        layers: Any,
+        layer_indices: tuple[int, ...] | list[int],
+        *,
+        expected_dim: int | None = None,
+    ) -> None:
         n_layers = len(layers)
         self.layers = layers
+        self.n_layers = n_layers
+        self.expected_dim = expected_dim
         self.resolved_indices: list[int] = []
         for idx in layer_indices:
             r = idx if idx >= 0 else n_layers + idx
@@ -340,6 +351,13 @@ class HiddenStateTap:
 
     def clear(self) -> None:
         self.captured.clear()
+
+    def _collapse_hyper_connections(self, tensor: torch.Tensor) -> torch.Tensor:
+        if self.expected_dim is not None and tensor.shape[-1] != self.expected_dim:
+            if tensor.shape[-1] % self.expected_dim == 0:
+                hc = tensor.shape[-1] // self.expected_dim
+                return tensor.reshape(*tensor.shape[:-1], hc, self.expected_dim).mean(dim=-2)
+        return tensor
 
     def _make_hook(self, slot: int):
         def _hook(_module: Any, _inputs: Any, output: Any) -> None:
@@ -363,14 +381,15 @@ class HiddenStateTap:
 
     def get_states(self, fallback_last: torch.Tensor | None = None) -> list[torch.Tensor]:
         states: list[torch.Tensor] = []
-        n_slots = len(self.resolved_indices)
-        for slot in range(n_slots):
-            if slot in self.captured:
-                states.append(self.captured[slot])
-            elif slot == n_slots - 1 and fallback_last is not None:
-                states.append(fallback_last)
+        for slot, layer_idx in enumerate(self.resolved_indices):
+            # Prefer `last_hidden_state` for the final decoder layer so we inherit Qwen4's exact
+            # trained Hyper-Connection collapse + final RMSNorm.
+            if layer_idx == self.n_layers - 1 and fallback_last is not None:
+                states.append(self._collapse_hyper_connections(fallback_last))
+            elif slot in self.captured:
+                states.append(self._collapse_hyper_connections(self.captured[slot]))
             else:
-                raise RuntimeError(f"HiddenStateTap missed layer index {self.resolved_indices[slot]}")
+                raise RuntimeError(f"HiddenStateTap missed layer index {layer_idx}")
         return states
 
 

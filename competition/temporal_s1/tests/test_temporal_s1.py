@@ -440,9 +440,18 @@ class TestMultilayerFusionAndCheckpointedTap(unittest.TestCase):
         head = TemporalDecisionHead(cfg)
         loss_fn = TemporalDecisionLoss()
 
-        with HiddenStateTap(layers, cfg.feature_layers) as tap:
+        with HiddenStateTap(layers, cfg.feature_layers, expected_dim=dim) as tap:
             last_h = vlm(x_in)
             tapped = tap.get_states(fallback_last=last_h)
+
+        # Also test Qwen4 Hyper-Connections (hc_count=4 -> intermediate output width 4*D collapsed to D)
+        hc_layers = torch.nn.ModuleList([torch.nn.Linear(dim, dim * 4) for _ in range(4)])
+        with HiddenStateTap(hc_layers, (-3, -1), expected_dim=dim) as hc_tap:
+            for lyr in hc_layers:
+                _ = lyr(x_in)
+            hc_states = hc_tap.get_states(fallback_last=x_in)
+        self.assertEqual(tuple(hc_states[0].shape), (1, len(seq), dim))
+        self.assertEqual(tuple(hc_states[1].shape), (1, len(seq), dim))
 
         feats = extract_multilayer_temporal_features(
             tapped, input_ids, attn_mask, vision_start_token_id=vs, vision_end_token_id=ve

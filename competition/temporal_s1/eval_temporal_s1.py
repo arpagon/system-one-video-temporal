@@ -137,7 +137,7 @@ def eval_system1_single_pass(
         if device.type == "cuda":
             torch.cuda.synchronize()
         t0 = time.perf_counter()
-        with HiddenStateTap(layers, head.config.feature_layers) as tap:
+        with HiddenStateTap(layers, head.config.feature_layers, expected_dim=head.config.backbone_dim) as tap:
             out_bb = backbone(**inputs, use_cache=False)
             tapped = tap.get_states(fallback_last=out_bb.last_hidden_state)
         feats = extract_multilayer_temporal_features(
