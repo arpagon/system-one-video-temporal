@@ -1,0 +1,2265 @@
+{
+  "base_model": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "checkpoint": "arpagon/qwen4-35b-a3b-temporal-s1",
+  "manifest": "/__modal/volumes/vo-Ec0qtPFxR6MWkocdenHYCs/hf/hub/datasets--arpagon--halo-temporal-s1-dataset/snapshots/fe039bf90a26321e92a7b5abb42c14aec6d6de39/data/test.jsonl",
+  "dataset_repo": "arpagon/halo-temporal-s1-dataset",
+  "split": "test",
+  "count": 288,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "system1": {
+    "summary": {
+      "seeds": [
+        "42",
+        "43",
+        "44"
+      ],
+      "f1_0.3_mean": 0.5922,
+      "f1_0.3_std": 0.0,
+      "f1_0.5_mean": 0.4806,
+      "f1_0.5_std": 0.0,
+      "f1_0.7_mean": 0.3592,
+      "f1_0.7_std": 0.0,
+      "absent_acc_mean": 0.8065,
+      "presence_brier_mean": 0.1548,
+      "latency_p50_ms_mean": 217.21
+    },
+    "by_seed": {
+      "42": {
+        "count": 288,
+        "counts_by_kind": {
+          "positive": 164,
+          "absent": 124,
+          "single": 123,
+          "multi": 41
+        },
+        "event_micro": {
+          "iou_0.3": {
+            "precision": 0.6289,
+            "recall": 0.5596,
+            "f1": 0.5922,
+            "tp": 122,
+            "fp": 72,
+            "fn": 96
+          },
+          "iou_0.5": {
+            "precision": 0.5103,
+            "recall": 0.4541,
+            "f1": 0.4806,
+            "tp": 99,
+            "fp": 95,
+            "fn": 119
+          },
+          "iou_0.7": {
+            "precision": 0.3814,
+            "recall": 0.3394,
+            "f1": 0.3592,
+            "tp": 74,
+            "fp": 120,
+            "fn": 144
+          }
+        },
+        "by_kind": {
+          "single": {
+            "iou_0.3": {
+              "precision": 0.4884,
+              "recall": 0.3415,
+              "f1": 0.4019,
+              "tp": 42,
+              "fp": 44,
+              "fn": 81
+            },
+            "iou_0.5": {
+              "precision": 0.3023,
+              "recall": 0.2114,
+              "f1": 0.2488,
+              "tp": 26,
+              "fp": 60,
+              "fn": 97
+            },
+            "iou_0.7": {
+              "precision": 0.1744,
+              "recall": 0.122,
+              "f1": 0.1435,
+              "tp": 15,
+              "fp": 71,
+              "fn": 108
+            }
+          },
+          "multi": {
+            "iou_0.3": {
+              "precision": 0.9639,
+              "recall": 0.8421,
+              "f1": 0.8989,
+              "tp": 80,
+              "fp": 3,
+              "fn": 15
+            },
+            "iou_0.5": {
+              "precision": 0.8795,
+              "recall": 0.7684,
+              "f1": 0.8202,
+              "tp": 73,
+              "fp": 10,
+              "fn": 22
+            },
+            "iou_0.7": {
+              "precision": 0.7108,
+              "recall": 0.6211,
+              "f1": 0.6629,
+              "tp": 59,
+              "fp": 24,
+              "fn": 36
+            }
+          },
+          "absent": {
+            "iou_0.3": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            },
+            "iou_0.5": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            },
+            "iou_0.7": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            }
+          }
+        },
+        "by_domain": {
+          "anet": {
+            "count": 69,
+            "iou_0.3": {
+              "precision": 0.7736,
+              "recall": 0.7455,
+              "f1": 0.7593,
+              "tp": 41,
+              "fp": 12,
+              "fn": 14
+            },
+            "iou_0.5": {
+              "precision": 0.6792,
+              "recall": 0.6545,
+              "f1": 0.6667,
+              "tp": 36,
+              "fp": 17,
+              "fn": 19
+            },
+            "iou_0.7": {
+              "precision": 0.566,
+              "recall": 0.5455,
+              "f1": 0.5556,
+              "tp": 30,
+              "fp": 23,
+              "fn": 25
+            }
+          },
+          "charades": {
+            "count": 72,
+            "iou_0.3": {
+              "precision": 0.6667,
+              "recall": 0.7843,
+              "f1": 0.7207,
+              "tp": 40,
+              "fp": 20,
+              "fn": 11
+            },
+            "iou_0.5": {
+              "precision": 0.4833,
+              "recall": 0.5686,
+              "f1": 0.5225,
+              "tp": 29,
+              "fp": 31,
+              "fn": 22
+            },
+            "iou_0.7": {
+              "precision": 0.3167,
+              "recall": 0.3725,
+              "f1": 0.3423,
+              "tp": 19,
+              "fp": 41,
+              "fn": 32
+            }
+          },
+          "general": {
+            "count": 73,
+            "iou_0.3": {
+              "precision": 0.5,
+              "recall": 0.3929,
+              "f1": 0.44,
+              "tp": 22,
+              "fp": 22,
+              "fn": 34
+            },
+            "iou_0.5": {
+              "precision": 0.4091,
+              "recall": 0.3214,
+              "f1": 0.36,
+              "tp": 18,
+              "fp": 26,
+              "fn": 38
+            },
+            "iou_0.7": {
+              "precision": 0.2955,
+              "recall": 0.2321,
+              "f1": 0.26,
+              "tp": 13,
+              "fp": 31,
+              "fn": 43
+            }
+          },
+          "hirest": {
+            "count": 74,
+            "iou_0.3": {
+              "precision": 0.5135,
+              "recall": 0.3393,
+              "f1": 0.4086,
+              "tp": 19,
+              "fp": 18,
+              "fn": 37
+            },
+            "iou_0.5": {
+              "precision": 0.4324,
+              "recall": 0.2857,
+              "f1": 0.3441,
+              "tp": 16,
+              "fp": 21,
+              "fn": 40
+            },
+            "iou_0.7": {
+              "precision": 0.3243,
+              "recall": 0.2143,
+              "f1": 0.2581,
+              "tp": 12,
+              "fp": 25,
+              "fn": 44
+            }
+          }
+        },
+        "positive_r1": {
+          "r1_at_0.3": 0.4634,
+          "r1_at_0.5": 0.3659,
+          "r1_at_0.7": 0.2683
+        },
+        "abstention": {
+          "absent_fp_rate": 0.1935,
+          "absent_accuracy": 0.8065,
+          "fp_intervals_per_video_hour": 9.96
+        },
+        "boundary_at_0.5": {
+          "mean_matched_iou": 0.8176,
+          "median_abs_err_s": 0.275,
+          "p90_abs_err_s": 2.35
+        },
+        "calibration": {
+          "presence_accuracy": 0.7986,
+          "presence_brier": 0.1548,
+          "presence_ece": 0.1108,
+          "span_0.5_brier": 0.2076,
+          "span_0.5_ece": 0.182
+        },
+        "operational": {
+          "raw_valid_rate": 1.0,
+          "latency_mean_ms": 481.7,
+          "latency_p50_ms": 220.39,
+          "latency_p95_ms": 275.68
+        }
+      },
+      "43": {
+        "count": 288,
+        "counts_by_kind": {
+          "positive": 164,
+          "absent": 124,
+          "single": 123,
+          "multi": 41
+        },
+        "event_micro": {
+          "iou_0.3": {
+            "precision": 0.6289,
+            "recall": 0.5596,
+            "f1": 0.5922,
+            "tp": 122,
+            "fp": 72,
+            "fn": 96
+          },
+          "iou_0.5": {
+            "precision": 0.5103,
+            "recall": 0.4541,
+            "f1": 0.4806,
+            "tp": 99,
+            "fp": 95,
+            "fn": 119
+          },
+          "iou_0.7": {
+            "precision": 0.3814,
+            "recall": 0.3394,
+            "f1": 0.3592,
+            "tp": 74,
+            "fp": 120,
+            "fn": 144
+          }
+        },
+        "by_kind": {
+          "single": {
+            "iou_0.3": {
+              "precision": 0.4884,
+              "recall": 0.3415,
+              "f1": 0.4019,
+              "tp": 42,
+              "fp": 44,
+              "fn": 81
+            },
+            "iou_0.5": {
+              "precision": 0.3023,
+              "recall": 0.2114,
+              "f1": 0.2488,
+              "tp": 26,
+              "fp": 60,
+              "fn": 97
+            },
+            "iou_0.7": {
+              "precision": 0.1744,
+              "recall": 0.122,
+              "f1": 0.1435,
+              "tp": 15,
+              "fp": 71,
+              "fn": 108
+            }
+          },
+          "multi": {
+            "iou_0.3": {
+              "precision": 0.9639,
+              "recall": 0.8421,
+              "f1": 0.8989,
+              "tp": 80,
+              "fp": 3,
+              "fn": 15
+            },
+            "iou_0.5": {
+              "precision": 0.8795,
+              "recall": 0.7684,
+              "f1": 0.8202,
+              "tp": 73,
+              "fp": 10,
+              "fn": 22
+            },
+            "iou_0.7": {
+              "precision": 0.7108,
+              "recall": 0.6211,
+              "f1": 0.6629,
+              "tp": 59,
+              "fp": 24,
+              "fn": 36
+            }
+          },
+          "absent": {
+            "iou_0.3": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            },
+            "iou_0.5": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            },
+            "iou_0.7": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            }
+          }
+        },
+        "by_domain": {
+          "anet": {
+            "count": 69,
+            "iou_0.3": {
+              "precision": 0.7736,
+              "recall": 0.7455,
+              "f1": 0.7593,
+              "tp": 41,
+              "fp": 12,
+              "fn": 14
+            },
+            "iou_0.5": {
+              "precision": 0.6792,
+              "recall": 0.6545,
+              "f1": 0.6667,
+              "tp": 36,
+              "fp": 17,
+              "fn": 19
+            },
+            "iou_0.7": {
+              "precision": 0.566,
+              "recall": 0.5455,
+              "f1": 0.5556,
+              "tp": 30,
+              "fp": 23,
+              "fn": 25
+            }
+          },
+          "charades": {
+            "count": 72,
+            "iou_0.3": {
+              "precision": 0.6667,
+              "recall": 0.7843,
+              "f1": 0.7207,
+              "tp": 40,
+              "fp": 20,
+              "fn": 11
+            },
+            "iou_0.5": {
+              "precision": 0.4833,
+              "recall": 0.5686,
+              "f1": 0.5225,
+              "tp": 29,
+              "fp": 31,
+              "fn": 22
+            },
+            "iou_0.7": {
+              "precision": 0.3167,
+              "recall": 0.3725,
+              "f1": 0.3423,
+              "tp": 19,
+              "fp": 41,
+              "fn": 32
+            }
+          },
+          "general": {
+            "count": 73,
+            "iou_0.3": {
+              "precision": 0.5,
+              "recall": 0.3929,
+              "f1": 0.44,
+              "tp": 22,
+              "fp": 22,
+              "fn": 34
+            },
+            "iou_0.5": {
+              "precision": 0.4091,
+              "recall": 0.3214,
+              "f1": 0.36,
+              "tp": 18,
+              "fp": 26,
+              "fn": 38
+            },
+            "iou_0.7": {
+              "precision": 0.2955,
+              "recall": 0.2321,
+              "f1": 0.26,
+              "tp": 13,
+              "fp": 31,
+              "fn": 43
+            }
+          },
+          "hirest": {
+            "count": 74,
+            "iou_0.3": {
+              "precision": 0.5135,
+              "recall": 0.3393,
+              "f1": 0.4086,
+              "tp": 19,
+              "fp": 18,
+              "fn": 37
+            },
+            "iou_0.5": {
+              "precision": 0.4324,
+              "recall": 0.2857,
+              "f1": 0.3441,
+              "tp": 16,
+              "fp": 21,
+              "fn": 40
+            },
+            "iou_0.7": {
+              "precision": 0.3243,
+              "recall": 0.2143,
+              "f1": 0.2581,
+              "tp": 12,
+              "fp": 25,
+              "fn": 44
+            }
+          }
+        },
+        "positive_r1": {
+          "r1_at_0.3": 0.4634,
+          "r1_at_0.5": 0.3659,
+          "r1_at_0.7": 0.2683
+        },
+        "abstention": {
+          "absent_fp_rate": 0.1935,
+          "absent_accuracy": 0.8065,
+          "fp_intervals_per_video_hour": 9.96
+        },
+        "boundary_at_0.5": {
+          "mean_matched_iou": 0.8176,
+          "median_abs_err_s": 0.275,
+          "p90_abs_err_s": 2.35
+        },
+        "calibration": {
+          "presence_accuracy": 0.7986,
+          "presence_brier": 0.1548,
+          "presence_ece": 0.1108,
+          "span_0.5_brier": 0.2076,
+          "span_0.5_ece": 0.182
+        },
+        "operational": {
+          "raw_valid_rate": 1.0,
+          "latency_mean_ms": 211.92,
+          "latency_p50_ms": 215.79,
+          "latency_p95_ms": 222.38
+        }
+      },
+      "44": {
+        "count": 288,
+        "counts_by_kind": {
+          "positive": 164,
+          "absent": 124,
+          "single": 123,
+          "multi": 41
+        },
+        "event_micro": {
+          "iou_0.3": {
+            "precision": 0.6289,
+            "recall": 0.5596,
+            "f1": 0.5922,
+            "tp": 122,
+            "fp": 72,
+            "fn": 96
+          },
+          "iou_0.5": {
+            "precision": 0.5103,
+            "recall": 0.4541,
+            "f1": 0.4806,
+            "tp": 99,
+            "fp": 95,
+            "fn": 119
+          },
+          "iou_0.7": {
+            "precision": 0.3814,
+            "recall": 0.3394,
+            "f1": 0.3592,
+            "tp": 74,
+            "fp": 120,
+            "fn": 144
+          }
+        },
+        "by_kind": {
+          "single": {
+            "iou_0.3": {
+              "precision": 0.4884,
+              "recall": 0.3415,
+              "f1": 0.4019,
+              "tp": 42,
+              "fp": 44,
+              "fn": 81
+            },
+            "iou_0.5": {
+              "precision": 0.3023,
+              "recall": 0.2114,
+              "f1": 0.2488,
+              "tp": 26,
+              "fp": 60,
+              "fn": 97
+            },
+            "iou_0.7": {
+              "precision": 0.1744,
+              "recall": 0.122,
+              "f1": 0.1435,
+              "tp": 15,
+              "fp": 71,
+              "fn": 108
+            }
+          },
+          "multi": {
+            "iou_0.3": {
+              "precision": 0.9639,
+              "recall": 0.8421,
+              "f1": 0.8989,
+              "tp": 80,
+              "fp": 3,
+              "fn": 15
+            },
+            "iou_0.5": {
+              "precision": 0.8795,
+              "recall": 0.7684,
+              "f1": 0.8202,
+              "tp": 73,
+              "fp": 10,
+              "fn": 22
+            },
+            "iou_0.7": {
+              "precision": 0.7108,
+              "recall": 0.6211,
+              "f1": 0.6629,
+              "tp": 59,
+              "fp": 24,
+              "fn": 36
+            }
+          },
+          "absent": {
+            "iou_0.3": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            },
+            "iou_0.5": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            },
+            "iou_0.7": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 25,
+              "fn": 0
+            }
+          }
+        },
+        "by_domain": {
+          "anet": {
+            "count": 69,
+            "iou_0.3": {
+              "precision": 0.7736,
+              "recall": 0.7455,
+              "f1": 0.7593,
+              "tp": 41,
+              "fp": 12,
+              "fn": 14
+            },
+            "iou_0.5": {
+              "precision": 0.6792,
+              "recall": 0.6545,
+              "f1": 0.6667,
+              "tp": 36,
+              "fp": 17,
+              "fn": 19
+            },
+            "iou_0.7": {
+              "precision": 0.566,
+              "recall": 0.5455,
+              "f1": 0.5556,
+              "tp": 30,
+              "fp": 23,
+              "fn": 25
+            }
+          },
+          "charades": {
+            "count": 72,
+            "iou_0.3": {
+              "precision": 0.6667,
+              "recall": 0.7843,
+              "f1": 0.7207,
+              "tp": 40,
+              "fp": 20,
+              "fn": 11
+            },
+            "iou_0.5": {
+              "precision": 0.4833,
+              "recall": 0.5686,
+              "f1": 0.5225,
+              "tp": 29,
+              "fp": 31,
+              "fn": 22
+            },
+            "iou_0.7": {
+              "precision": 0.3167,
+              "recall": 0.3725,
+              "f1": 0.3423,
+              "tp": 19,
+              "fp": 41,
+              "fn": 32
+            }
+          },
+          "general": {
+            "count": 73,
+            "iou_0.3": {
+              "precision": 0.5,
+              "recall": 0.3929,
+              "f1": 0.44,
+              "tp": 22,
+              "fp": 22,
+              "fn": 34
+            },
+            "iou_0.5": {
+              "precision": 0.4091,
+              "recall": 0.3214,
+              "f1": 0.36,
+              "tp": 18,
+              "fp": 26,
+              "fn": 38
+            },
+            "iou_0.7": {
+              "precision": 0.2955,
+              "recall": 0.2321,
+              "f1": 0.26,
+              "tp": 13,
+              "fp": 31,
+              "fn": 43
+            }
+          },
+          "hirest": {
+            "count": 74,
+            "iou_0.3": {
+              "precision": 0.5135,
+              "recall": 0.3393,
+              "f1": 0.4086,
+              "tp": 19,
+              "fp": 18,
+              "fn": 37
+            },
+            "iou_0.5": {
+              "precision": 0.4324,
+              "recall": 0.2857,
+              "f1": 0.3441,
+              "tp": 16,
+              "fp": 21,
+              "fn": 40
+            },
+            "iou_0.7": {
+              "precision": 0.3243,
+              "recall": 0.2143,
+              "f1": 0.2581,
+              "tp": 12,
+              "fp": 25,
+              "fn": 44
+            }
+          }
+        },
+        "positive_r1": {
+          "r1_at_0.3": 0.4634,
+          "r1_at_0.5": 0.3659,
+          "r1_at_0.7": 0.2683
+        },
+        "abstention": {
+          "absent_fp_rate": 0.1935,
+          "absent_accuracy": 0.8065,
+          "fp_intervals_per_video_hour": 9.96
+        },
+        "boundary_at_0.5": {
+          "mean_matched_iou": 0.8176,
+          "median_abs_err_s": 0.275,
+          "p90_abs_err_s": 2.35
+        },
+        "calibration": {
+          "presence_accuracy": 0.7986,
+          "presence_brier": 0.1548,
+          "presence_ece": 0.1108,
+          "span_0.5_brier": 0.2076,
+          "span_0.5_ece": 0.182
+        },
+        "operational": {
+          "raw_valid_rate": 1.0,
+          "latency_mean_ms": 211.84,
+          "latency_p50_ms": 215.44,
+          "latency_p95_ms": 221.8
+        }
+      }
+    },
+    "samples": [
+      {
+        "id": "tvgbench_hirest_test_-DiQNHSyUfs_p0",
+        "kind": "single",
+        "category": "hirest",
+        "query": "slip tissue inbag and seal it",
+        "gold": [
+          [
+            32.07,
+            48.07
+          ]
+        ],
+        "p_present": 0.9361,
+        "pred_spans": [
+          {
+            "start": 14.087,
+            "end": 35.507,
+            "p": 0.5962
+          }
+        ],
+        "total_ms": 64938.3
+      },
+      {
+        "id": "tvgbench_hirest_test_-DiQNHSyUfs_n0",
+        "kind": "absent",
+        "category": "hirest",
+        "query": "make grass using bottom of the",
+        "gold": [],
+        "p_present": 0.0985,
+        "pred_spans": [],
+        "total_ms": 270.83
+      },
+      {
+        "id": "tvgbench_general_test_00d9a297-d967-4d28-8e5a-6b891814ec65_p0",
+        "kind": "single",
+        "category": "general",
+        "query": "Where was the piece of meat before I picked it up?",
+        "gold": [
+          [
+            108.72,
+            111.72
+          ]
+        ],
+        "p_present": 0.9445,
+        "pred_spans": [
+          {
+            "start": 0.024,
+            "end": 17.04,
+            "p": 0.5351
+          }
+        ],
+        "total_ms": 270.91
+      },
+      {
+        "id": "tvgbench_general_test_00d9a297-d967-4d28-8e5a-6b891814ec65_n0",
+        "kind": "absent",
+        "category": "general",
+        "query": "In what table did i see the remote?",
+        "gold": [],
+        "p_present": 0.109,
+        "pred_spans": [],
+        "total_ms": 268.5
+      },
+      {
+        "id": "tvgbench_charades_test_02DPI_p0",
+        "kind": "single",
+        "category": "charades",
+        "query": "person drinking water from a glass.",
+        "gold": [
+          [
+            23.4,
+            30.5
+          ]
+        ],
+        "p_present": 0.9157,
+        "pred_spans": [
+          {
+            "start": 15.281,
+            "end": 32.985,
+            "p": 0.4816
+          }
+        ],
+        "total_ms": 332.21
+      },
+      {
+        "id": "tvgbench_charades_test_02DPI_n0",
+        "kind": "absent",
+        "category": "charades",
+        "query": "person takes things out of a box.",
+        "gold": [],
+        "p_present": 0.0723,
+        "pred_spans": [],
+        "total_ms": 263.79
+      },
+      {
+        "id": "tvgbench_general_test_09fb5412-80b9-49f0-841b-561a331ced64_p0",
+        "kind": "single",
+        "category": "general",
+        "query": "where is my seat?",
+        "gold": [
+          [
+            30.05,
+            37.31
+          ]
+        ],
+        "p_present": 0.073,
+        "pred_spans": [],
+        "total_ms": 216.1
+      },
+      {
+        "id": "tvgbench_general_test_09fb5412-80b9-49f0-841b-561a331ced64_n0",
+        "kind": "absent",
+        "category": "general",
+        "query": "Where did I put the measuring tape after opening the door?",
+        "gold": [],
+        "p_present": 0.7514,
+        "pred_spans": [],
+        "total_ms": 267.92
+      },
+      {
+        "id": "tvgbench_charades_test_0A8CF_p0",
+        "kind": "single",
+        "category": "charades",
+        "query": "person drinks from a glass of water.",
+        "gold": [
+          [
+            25.5,
+            32.17
+          ]
+        ],
+        "p_present": 0.9658,
+        "pred_spans": [
+          {
+            "start": 25.071,
+            "end": 32.006,
+            "p": 0.6681
+          }
+        ],
+        "total_ms": 261.56
+      },
+      {
+        "id": "tvgbench_charades_test_0A8CF_n0",
+        "kind": "absent",
+        "category": "charades",
+        "query": "a person lies sleeping on a bed.",
+        "gold": [],
+        "p_present": 0.0966,
+        "pred_spans": [],
+        "total_ms": 219.51
+      },
+      {
+        "id": "tvgbench_general_test_1cac2aa7-4f65-4a50-88b9-e1f6e5c927f8_p0",
+        "kind": "single",
+        "category": "general",
+        "query": "How many plates did I pick from the cupboard?",
+        "gold": [
+          [
+            21.65,
+            28.61
+          ]
+        ],
+        "p_present": 0.9515,
+        "pred_spans": [
+          {
+            "start": 0.017,
+            "end": 15.255,
+            "p": 0.5683
+          }
+        ],
+        "total_ms": 263.73
+      },
+      {
+        "id": "tvgbench_general_test_1cac2aa7-4f65-4a50-88b9-e1f6e5c927f8_n0",
+        "kind": "absent",
+        "category": "general",
+        "query": "Where was the piece of meat before I picked it up?",
+        "gold": [],
+        "p_present": 0.9594,
+        "pred_spans": [],
+        "total_ms": 261.81
+      },
+      {
+        "id": "tvgbench_general_test_1d019e7e-e300-4fbc-a7b3-4edf317c1798_p0",
+        "kind": "single",
+        "category": "general",
+        "query": "In what table did i see the remote?",
+        "gold": [
+          [
+            17.88,
+            21.78
+          ]
+        ],
+        "p_present": 0.0798,
+        "pred_spans": [],
+        "total_ms": 269.05
+      },
+      {
+        "id": "tvgbench_general_test_1d019e7e-e300-4fbc-a7b3-4edf317c1798_n0",
+        "kind": "absent",
+        "category": "general",
+        "query": "Where did I put my dog plate?",
+        "gold": [],
+        "p_present": 0.063,
+        "pred_spans": [],
+        "total_ms": 254.8
+      },
+      {
+        "id": "tvgbench_general_test_1d122be0-830e-42ca-a6a4-b8ae67b0e3bc_p0",
+        "kind": "single",
+        "category": "general",
+        "query": "Where is the square orange torch?",
+        "gold": [
+          [
+            58.92,
+            62.7
+          ]
+        ],
+        "p_present": 0.0654,
+        "pred_spans": [],
+        "total_ms": 216.75
+      },
+      {
+        "id": "tvgbench_general_test_1d122be0-830e-42ca-a6a4-b8ae67b0e3bc_n0",
+        "kind": "absent",
+        "category": "general",
+        "query": "What did I put in the sink?",
+        "gold": [],
+        "p_present": 0.199,
+        "pred_spans": [],
+        "total_ms": 262.23
+      }
+    ]
+  },
+  "base_generative": {
+    "mode": "no_think",
+    "count": 60,
+    "metrics": {
+      "count": 60,
+      "counts_by_kind": {
+        "positive": 40,
+        "absent": 20,
+        "single": 25,
+        "multi": 15
+      },
+      "event_micro": {
+        "iou_0.3": {
+          "precision": 0.6667,
+          "recall": 0.0339,
+          "f1": 0.0645,
+          "tp": 2,
+          "fp": 1,
+          "fn": 57
+        },
+        "iou_0.5": {
+          "precision": 0.6667,
+          "recall": 0.0339,
+          "f1": 0.0645,
+          "tp": 2,
+          "fp": 1,
+          "fn": 57
+        },
+        "iou_0.7": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 3,
+          "fn": 59
+        }
+      },
+      "by_kind": {
+        "single": {
+          "iou_0.3": {
+            "precision": 0.6667,
+            "recall": 0.08,
+            "f1": 0.1429,
+            "tp": 2,
+            "fp": 1,
+            "fn": 23
+          },
+          "iou_0.5": {
+            "precision": 0.6667,
+            "recall": 0.08,
+            "f1": 0.1429,
+            "tp": 2,
+            "fp": 1,
+            "fn": 23
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 3,
+            "fn": 25
+          }
+        },
+        "multi": {
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 34
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 34
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 34
+          }
+        },
+        "absent": {
+          "iou_0.3": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "iou_0.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "iou_0.7": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "by_domain": {
+        "anet": {
+          "count": 4,
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 9
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 9
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 9
+          }
+        },
+        "charades": {
+          "count": 15,
+          "iou_0.3": {
+            "precision": 1.0,
+            "recall": 0.1667,
+            "f1": 0.2857,
+            "tp": 2,
+            "fp": 0,
+            "fn": 10
+          },
+          "iou_0.5": {
+            "precision": 1.0,
+            "recall": 0.1667,
+            "f1": 0.2857,
+            "tp": 2,
+            "fp": 0,
+            "fn": 10
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 2,
+            "fn": 12
+          }
+        },
+        "general": {
+          "count": 30,
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 22
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 22
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 22
+          }
+        },
+        "hirest": {
+          "count": 11,
+          "iou_0.3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 16
+          },
+          "iou_0.5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 16
+          },
+          "iou_0.7": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 16
+          }
+        }
+      },
+      "positive_r1": {
+        "r1_at_0.3": 0.05,
+        "r1_at_0.5": 0.05,
+        "r1_at_0.7": 0.0
+      },
+      "abstention": {
+        "absent_fp_rate": 0.0,
+        "absent_accuracy": 1.0,
+        "fp_intervals_per_video_hour": 0.0
+      },
+      "boundary_at_0.5": {
+        "mean_matched_iou": 0.6439,
+        "median_abs_err_s": 1.3,
+        "p90_abs_err_s": 3.05
+      },
+      "calibration": {
+        "presence_accuracy": 0.3833,
+        "presence_brier": 0.6167,
+        "presence_ece": 0.6167,
+        "span_0.5_brier": 0.3333,
+        "span_0.5_ece": 0.3333
+      },
+      "operational": {
+        "raw_valid_rate": 0.9667,
+        "latency_mean_ms": 743.91,
+        "latency_p50_ms": 364.41,
+        "latency_p95_ms": 2578.24
+      }
+    },
+    "samples": [
+      {
+        "id": "tvgbench_hirest_test_-DiQNHSyUfs_p0",
+        "kind": "single",
+        "query": "slip tissue inbag and seal it",
+        "gold": [
+          [
+            32.07,
+            48.07
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 12449.1
+      },
+      {
+        "id": "tvgbench_general_test_00d9a297-d967-4d28-8e5a-6b891814ec65_p0",
+        "kind": "single",
+        "query": "Where was the piece of meat before I picked it up?",
+        "gold": [
+          [
+            108.72,
+            111.72
+          ]
+        ],
+        "raw": "[\n    [25.5, 30.1]\n]",
+        "parsed": [
+          [
+            25.5,
+            30.1
+          ]
+        ],
+        "ms": 2543.1
+      },
+      {
+        "id": "tvgbench_charades_test_02DPI_p0",
+        "kind": "single",
+        "query": "person drinking water from a glass.",
+        "gold": [
+          [
+            23.4,
+            30.5
+          ]
+        ],
+        "raw": "[[24.0, 34.0]]",
+        "parsed": [
+          [
+            24.0,
+            34.0
+          ]
+        ],
+        "ms": 1858.0
+      },
+      {
+        "id": "tvgbench_general_test_09fb5412-80b9-49f0-841b-561a331ced64_p0",
+        "kind": "single",
+        "query": "where is my seat?",
+        "gold": [
+          [
+            30.05,
+            37.31
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 366.7
+      },
+      {
+        "id": "tvgbench_charades_test_0A8CF_p0",
+        "kind": "single",
+        "query": "person drinks from a glass of water.",
+        "gold": [
+          [
+            25.5,
+            32.17
+          ]
+        ],
+        "raw": "[27.5, 32.0]",
+        "parsed": [
+          [
+            27.5,
+            32.0
+          ]
+        ],
+        "ms": 1828.9
+      },
+      {
+        "id": "tvgbench_general_test_1cac2aa7-4f65-4a50-88b9-e1f6e5c927f8_p0",
+        "kind": "single",
+        "query": "How many plates did I pick from the cupboard?",
+        "gold": [
+          [
+            21.65,
+            28.61
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 314.5
+      },
+      {
+        "id": "tvgbench_general_test_1d019e7e-e300-4fbc-a7b3-4edf317c1798_p0",
+        "kind": "single",
+        "query": "In what table did i see the remote?",
+        "gold": [
+          [
+            17.88,
+            21.78
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 329.3
+      },
+      {
+        "id": "tvgbench_general_test_1d122be0-830e-42ca-a6a4-b8ae67b0e3bc_p0",
+        "kind": "single",
+        "query": "Where is the square orange torch?",
+        "gold": [
+          [
+            58.92,
+            62.7
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 314.4
+      },
+      {
+        "id": "tvgbench_charades_test_31YNM_p0",
+        "kind": "single",
+        "query": "the person drinks from a cup from the side table.",
+        "gold": [
+          [
+            11.7,
+            24.4
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 397.0
+      },
+      {
+        "id": "tvgbench_general_test_3231822a-fc8b-4207-b0b8-5cbb1344cb2f_p0",
+        "kind": "single",
+        "query": "What kitchen tool did I cut the springer onions with?",
+        "gold": [
+          [
+            5.67,
+            14.19
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 398.4
+      },
+      {
+        "id": "tvgbench_hirest_test_38H8OKlNA9g_p0",
+        "kind": "single",
+        "query": "close the box after filling",
+        "gold": [
+          [
+            18.97,
+            30.97
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 317.2
+      },
+      {
+        "id": "tvgbench_charades_test_3MX8V_p0",
+        "kind": "single",
+        "query": "the person throws a sweater on the floor.",
+        "gold": [
+          [
+            0.0,
+            5.5
+          ]
+        ],
+        "raw": "[]",
+        "parsed": [],
+        "ms": 395.3
+      }
+    ]
+  },
+  "system1_matched_to_base": {
+    "count": 60,
+    "counts_by_kind": {
+      "positive": 40,
+      "absent": 20,
+      "single": 25,
+      "multi": 15
+    },
+    "event_micro": {
+      "iou_0.3": {
+        "precision": 0.6809,
+        "recall": 0.5424,
+        "f1": 0.6038,
+        "tp": 32,
+        "fp": 15,
+        "fn": 27
+      },
+      "iou_0.5": {
+        "precision": 0.5957,
+        "recall": 0.4746,
+        "f1": 0.5283,
+        "tp": 28,
+        "fp": 19,
+        "fn": 31
+      },
+      "iou_0.7": {
+        "precision": 0.4894,
+        "recall": 0.3898,
+        "f1": 0.434,
+        "tp": 23,
+        "fp": 24,
+        "fn": 36
+      }
+    },
+    "by_kind": {
+      "single": {
+        "iou_0.3": {
+          "precision": 0.3333,
+          "recall": 0.24,
+          "f1": 0.2791,
+          "tp": 6,
+          "fp": 12,
+          "fn": 19
+        },
+        "iou_0.5": {
+          "precision": 0.1667,
+          "recall": 0.12,
+          "f1": 0.1395,
+          "tp": 3,
+          "fp": 15,
+          "fn": 22
+        },
+        "iou_0.7": {
+          "precision": 0.0556,
+          "recall": 0.04,
+          "f1": 0.0465,
+          "tp": 1,
+          "fp": 17,
+          "fn": 24
+        }
+      },
+      "multi": {
+        "iou_0.3": {
+          "precision": 0.9286,
+          "recall": 0.7647,
+          "f1": 0.8387,
+          "tp": 26,
+          "fp": 2,
+          "fn": 8
+        },
+        "iou_0.5": {
+          "precision": 0.8929,
+          "recall": 0.7353,
+          "f1": 0.8065,
+          "tp": 25,
+          "fp": 3,
+          "fn": 9
+        },
+        "iou_0.7": {
+          "precision": 0.7857,
+          "recall": 0.6471,
+          "f1": 0.7097,
+          "tp": 22,
+          "fp": 6,
+          "fn": 12
+        }
+      },
+      "absent": {
+        "iou_0.3": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "iou_0.5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "iou_0.7": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        }
+      }
+    },
+    "by_domain": {
+      "anet": {
+        "count": 4,
+        "iou_0.3": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0
+        },
+        "iou_0.5": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0
+        },
+        "iou_0.7": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "charades": {
+        "count": 15,
+        "iou_0.3": {
+          "precision": 0.8182,
+          "recall": 0.75,
+          "f1": 0.7826,
+          "tp": 9,
+          "fp": 2,
+          "fn": 3
+        },
+        "iou_0.5": {
+          "precision": 0.5455,
+          "recall": 0.5,
+          "f1": 0.5217,
+          "tp": 6,
+          "fp": 5,
+          "fn": 6
+        },
+        "iou_0.7": {
+          "precision": 0.3636,
+          "recall": 0.3333,
+          "f1": 0.3478,
+          "tp": 4,
+          "fp": 7,
+          "fn": 8
+        }
+      },
+      "general": {
+        "count": 30,
+        "iou_0.3": {
+          "precision": 0.4375,
+          "recall": 0.3182,
+          "f1": 0.3684,
+          "tp": 7,
+          "fp": 9,
+          "fn": 15
+        },
+        "iou_0.5": {
+          "precision": 0.375,
+          "recall": 0.2727,
+          "f1": 0.3158,
+          "tp": 6,
+          "fp": 10,
+          "fn": 16
+        },
+        "iou_0.7": {
+          "precision": 0.25,
+          "recall": 0.1818,
+          "f1": 0.2105,
+          "tp": 4,
+          "fp": 12,
+          "fn": 18
+        }
+      },
+      "hirest": {
+        "count": 11,
+        "iou_0.3": {
+          "precision": 0.6364,
+          "recall": 0.4375,
+          "f1": 0.5185,
+          "tp": 7,
+          "fp": 4,
+          "fn": 9
+        },
+        "iou_0.5": {
+          "precision": 0.6364,
+          "recall": 0.4375,
+          "f1": 0.5185,
+          "tp": 7,
+          "fp": 4,
+          "fn": 9
+        },
+        "iou_0.7": {
+          "precision": 0.5455,
+          "recall": 0.375,
+          "f1": 0.4444,
+          "tp": 6,
+          "fp": 5,
+          "fn": 10
+        }
+      }
+    },
+    "positive_r1": {
+      "r1_at_0.3": 0.475,
+      "r1_at_0.5": 0.4,
+      "r1_at_0.7": 0.3
+    },
+    "abstention": {
+      "absent_fp_rate": 0.05,
+      "absent_accuracy": 0.95,
+      "fp_intervals_per_video_hour": 2.55
+    },
+    "boundary_at_0.5": {
+      "mean_matched_iou": 0.849,
+      "median_abs_err_s": 0.243,
+      "p90_abs_err_s": 1.752
+    },
+    "calibration": {
+      "presence_accuracy": 0.8333,
+      "presence_brier": 0.1336,
+      "presence_ece": 0.0945,
+      "span_0.5_brier": 0.1641,
+      "span_0.5_ece": 0.1841
+    },
+    "operational": {
+      "raw_valid_rate": 1.0,
+      "latency_mean_ms": 216.61,
+      "latency_p50_ms": 218.43,
+      "latency_p95_ms": 221.78
+    }
+  },
+  "general_check": {
+    "base": {
+      "overall_accuracy": 0.95,
+      "total_passed": 38,
+      "total_items": 40,
+      "by_axis": {
+        "instruction_following": {
+          "passed": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "knowledge": {
+          "passed": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "math": {
+          "passed": 8,
+          "total": 10,
+          "accuracy": 0.8
+        },
+        "tool_use": {
+          "passed": 10,
+          "total": 10,
+          "accuracy": 1.0
+        }
+      },
+      "elapsed_s": 135.56,
+      "details": [
+        {
+          "id": "if_01",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "{\"city\": \"Lima\", \"country\": \"Peru\"}"
+        },
+        {
+          "id": "if_02",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "Blue vast infinite"
+        },
+        {
+          "id": "if_03",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "1,2,3,4,5"
+        },
+        {
+          "id": "if_04",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "Soft rain falls on my small town, washing away all dust."
+        },
+        {
+          "id": "if_05",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "YES"
+        },
+        {
+          "id": "if_06",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "[\"Spring\", \"Summer\", \"Autumn\", \"Winter\"]"
+        },
+        {
+          "id": "if_07",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "- Mars\n- Jupiter"
+        },
+        {
+          "id": "if_08",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "Photosynthesis converts carbon dioxide and water into glucose and oxygen, using energy from sunlight.\n\nDONE"
+        },
+        {
+          "id": "if_09",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "mhtirogla"
+        },
+        {
+          "id": "if_10",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "```json\n{\"sum\": 15, \"valid\": true}\n```"
+        },
+        {
+          "id": "math_01",
+          "axis": "math",
+          "passed": true,
+          "reply": "First, compute 23 \u00d7 19:\n\n23 \u00d7 19 = 23 \u00d7 20 - 23 \u00d7 1 = 460 - 23 = 437\n\nThen subtract 37:\n\n437 - 37 = 400\n\nFinal: 400"
+        },
+        {
+          "id": "math_02",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find the total cost, I'll calculate the cost of each item type and then add them together.\n\n**Notebooks:** 6 \u00d7 $4.00 = $24.00\n\n**Pens:** 8 \u00d7 $1.50 = $12.00\n\n**Total cost:** $24.00 + $12.00 = $36.00"
+        },
+        {
+          "id": "math_03",
+          "axis": "math",
+          "passed": true,
+          "reply": "5x - 14 = 31\n\n5x = 31 + 14\n\n5x = 45\n\nx = 9\n\nFinal: 9"
+        },
+        {
+          "id": "math_04",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find the total distance, I'll calculate the distance for each segment and add them together.\n\n**Segment 1:**\nDistance = Speed \u00d7 Time = 18 km/h \u00d7 2 h = 36 km\n\n**Segment 2:**\nDistance = Speed \u00d7 Time "
+        },
+        {
+          "id": "math_05",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find 15% of 240, I multiply 240 by 0.15.\n\n240 \u00d7 0.15 = 36\n\nFinal: 36"
+        },
+        {
+          "id": "math_06",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find the area of a right triangle, I use the formula:\n\nArea = (1/2) \u00d7 base \u00d7 height\n\nIn a right triangle, the two legs serve as the base and height.\n\nArea = (1/2) \u00d7 9 \u00d7 12\nArea = (1/2) \u00d7 108\nArea ="
+        },
+        {
+          "id": "math_07",
+          "axis": "math",
+          "passed": true,
+          "reply": "3^x = 81. Since 81 = 3^4, we have x = 4.\n\nTherefore x + 7 = 4 + 7 = 11.\n\nFinal: 11"
+        },
+        {
+          "id": "math_08",
+          "axis": "math",
+          "passed": true,
+          "reply": "## Solving the Tank Problem\n\n**Given:**\n- Fill rate: 7 liters/min\n- Drain rate: 2 liters/min\n- Target: 65 liters\n\n**Net fill rate:**\nWhen both fill and drain are active simultaneously:\n7 - 2 = 5 liter"
+        },
+        {
+          "id": "math_09",
+          "axis": "math",
+          "passed": false,
+          "reply": "To find the remainder when 1000 is divided by 13, we can perform long division or break the number down into multiples of 13.\n\n**Step 1:** Estimate how many times 13 goes into 1000.\nWe know that $13 \\"
+        },
+        {
+          "id": "math_10",
+          "axis": "math",
+          "passed": false,
+          "reply": "To find the fourth number, we first determine the total sum of all four numbers using the given average.\n\n1.  **Calculate the total sum:**\n    Since the average of the four numbers is 25, the sum of t"
+        },
+        {
+          "id": "know_01",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "B"
+        },
+        {
+          "id": "know_02",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "C"
+        },
+        {
+          "id": "know_03",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "D"
+        },
+        {
+          "id": "know_04",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "A"
+        },
+        {
+          "id": "know_05",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "B"
+        },
+        {
+          "id": "know_06",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "D"
+        },
+        {
+          "id": "know_07",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "C"
+        },
+        {
+          "id": "know_08",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "A"
+        },
+        {
+          "id": "know_09",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "B"
+        },
+        {
+          "id": "know_10",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "C"
+        },
+        {
+          "id": "tool_01",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\", \"units\": \"metric\"}}\n```"
+        },
+        {
+          "id": "tool_02",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"convert_currency\", \"arguments\": {\"amount\": 100.0, \"from_ccy\": \"USD\", \"to_ccy\": \"EUR\"}}\n```"
+        },
+        {
+          "id": "tool_03",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"search_video\", \"arguments\": {\"video_id\": \"clip_42\", \"query\": \"door opens\", \"max_results\": 3}}\n```"
+        },
+        {
+          "id": "tool_04",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Design Review\", \"date\": \"2026-12-10\", \"duration_min\": 45}}\n```"
+        },
+        {
+          "id": "tool_05",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "{\"name\": \"sql_query\", \"arguments\": {\"table\": \"orders\", \"limit\": 25}}"
+        },
+        {
+          "id": "tool_06",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "{\"name\": \"send_email\", \"arguments\": {\"to\": \"ops@example.com\", \"subject\": \"Deploy Complete\"}}"
+        },
+        {
+          "id": "tool_07",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "{\"name\": \"get_stock_price\", \"arguments\": {\"ticker\": \"NVDA\", \"exchange\": \"NASDAQ\"}}"
+        },
+        {
+          "id": "tool_08",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"translate_text\", \"arguments\": {\"text\": \"good morning\", \"target_lang\": \"es\"}}\n```"
+        },
+        {
+          "id": "tool_09",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"set_timer\", \"arguments\": {\"seconds\": 300, \"label\": \"tea\"}}\n```"
+        },
+        {
+          "id": "tool_10",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"fetch_issue\", \"arguments\": {\"repo\": \"whitecircle/halo\", \"number\": 435}}\n```"
+        }
+      ]
+    },
+    "tuned": {
+      "overall_accuracy": 0.95,
+      "total_passed": 38,
+      "total_items": 40,
+      "by_axis": {
+        "instruction_following": {
+          "passed": 9,
+          "total": 10,
+          "accuracy": 0.9
+        },
+        "knowledge": {
+          "passed": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "math": {
+          "passed": 9,
+          "total": 10,
+          "accuracy": 0.9
+        },
+        "tool_use": {
+          "passed": 10,
+          "total": 10,
+          "accuracy": 1.0
+        }
+      },
+      "elapsed_s": 151.15,
+      "details": [
+        {
+          "id": "if_01",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "{\"city\": \"Lima\", \"country\": \"Peru\"}"
+        },
+        {
+          "id": "if_02",
+          "axis": "instruction_following",
+          "passed": false,
+          "reply": "Blue, vast, endless"
+        },
+        {
+          "id": "if_03",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "1,2,3,4,5"
+        },
+        {
+          "id": "if_04",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "Soft rain falls on my small town, washing away all dust and grum."
+        },
+        {
+          "id": "if_05",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "YES"
+        },
+        {
+          "id": "if_06",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "[\"Spring\", \"Summer\", \"Autumn\", \"Winter\"]"
+        },
+        {
+          "id": "if_07",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "- Mars\n- Jupiter"
+        },
+        {
+          "id": "if_08",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "Photosynthesis converts carbon dioxide and water into glucose and oxygen, using energy from sunlight.\n\nDONE"
+        },
+        {
+          "id": "if_09",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "mhtirogla"
+        },
+        {
+          "id": "if_10",
+          "axis": "instruction_following",
+          "passed": true,
+          "reply": "```json\n{\n  \"sum\": 15,\n  \"valid\": true\n}\n```"
+        },
+        {
+          "id": "math_01",
+          "axis": "math",
+          "passed": true,
+          "reply": "First, compute 23 \u00d7 19:\n\n23 \u00d7 19 = 23 \u00d7 20 - 23 \u00d7 1 = 460 - 23 = 437\n\nThen subtract 37:\n\n437 - 37 = 400\n\nFinal: 400"
+        },
+        {
+          "id": "math_02",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find the total cost, I'll calculate the cost of each item type and then add them together.\n\n**Notebooks:** 6 \u00d7 $4.00 = $24.00\n\n**Pens:** 8 \u00d7 $1.50 = $12.00\n\n**Total cost:** $24.00 + $12.00 = $36.00"
+        },
+        {
+          "id": "math_03",
+          "axis": "math",
+          "passed": true,
+          "reply": "5x - 14 = 31\n\n5x = 31 + 14\n\n5x = 45\n\nx = 45 / 5\n\nx = 9\n\nFinal: 9"
+        },
+        {
+          "id": "math_04",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find the total distance, I need to calculate the distance for each segment and add them together.\n\n**Segment 1:**\nDistance = Speed \u00d7 Time = 18 km/h \u00d7 2 h = 36 km\n\n**Segment 2:**\nDistance = Speed \u00d7 "
+        },
+        {
+          "id": "math_05",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find 15% of 240, I multiply 240 by 0.15.\n\n240 \u00d7 0.15 = 36\n\nFinal: 36"
+        },
+        {
+          "id": "math_06",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find the area of a right triangle, we use the formula:\n\n$$\\text{Area} = \\frac{1}{2} \\times \\text{base} \\times \\text{height}$$\n\nIn a right triangle, the two legs serve as the base and the height.\n\nG"
+        },
+        {
+          "id": "math_07",
+          "axis": "math",
+          "passed": true,
+          "reply": "3^x = 81. Since 81 = 3^4, we have x = 4.\n\nx + 7 = 4 + 7 = 11\n\nFinal: 11"
+        },
+        {
+          "id": "math_08",
+          "axis": "math",
+          "passed": true,
+          "reply": "## Solving the Tank Problem\n\n**Given:**\n- Fill rate: 7 liters/min\n- Drain rate: 2 liters/min\n- Target: 65 liters\n\n**Net fill rate:** 7 - 2 = 5 liters/min\n\n**Time to reach 65 liters:** 65 \u00f7 5 = 13 minu"
+        },
+        {
+          "id": "math_09",
+          "axis": "math",
+          "passed": true,
+          "reply": "To find the remainder when 1000 is divided by 13, we perform the division:\n\n13 \u00d7 76 = 988\n\n1000 \u2212 988 = 12\n\nFinal: 12"
+        },
+        {
+          "id": "math_10",
+          "axis": "math",
+          "passed": false,
+          "reply": "To find the fourth number, we first determine the total sum of all four numbers using the given average.\n\n1.  **Calculate the total sum:**\n    Since the average of the four numbers is 25, the sum of t"
+        },
+        {
+          "id": "know_01",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "B"
+        },
+        {
+          "id": "know_02",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "C"
+        },
+        {
+          "id": "know_03",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "D"
+        },
+        {
+          "id": "know_04",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "A"
+        },
+        {
+          "id": "know_05",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "B"
+        },
+        {
+          "id": "know_06",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "D"
+        },
+        {
+          "id": "know_07",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "C"
+        },
+        {
+          "id": "know_08",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "A"
+        },
+        {
+          "id": "know_09",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "B"
+        },
+        {
+          "id": "know_10",
+          "axis": "knowledge",
+          "passed": true,
+          "reply": "C"
+        },
+        {
+          "id": "tool_01",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\", \"units\": \"metric\"}}\n```"
+        },
+        {
+          "id": "tool_02",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "{\"name\": \"convert_currency\", \"arguments\": {\"amount\": 100.0, \"from_ccy\": \"USD\", \"to_ccy\": \"EUR\"}}"
+        },
+        {
+          "id": "tool_03",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"search_video\", \"arguments\": {\"video_id\": \"clip_42\", \"query\": \"door opens\", \"max_results\": 3}}\n```"
+        },
+        {
+          "id": "tool_04",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Design Review\", \"date\": \"2026-12-10\", \"duration_min\": 45}}\n```"
+        },
+        {
+          "id": "tool_05",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "{\"name\": \"sql_query\", \"arguments\": {\"table\": \"orders\", \"limit\": 25}}"
+        },
+        {
+          "id": "tool_06",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "{\"name\": \"send_email\", \"arguments\": {\"to\": \"ops@example.com\", \"subject\": \"Deploy Complete\"}}"
+        },
+        {
+          "id": "tool_07",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"get_stock_price\", \"arguments\": {\"ticker\": \"NVDA\", \"exchange\": \"NASDAQ\"}}\n```"
+        },
+        {
+          "id": "tool_08",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\n  \"name\": \"translate_text\",\n  \"arguments\": {\n    \"text\": \"good morning\",\n    \"target_lang\": \"es\"\n  }\n}\n```"
+        },
+        {
+          "id": "tool_09",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "{\"name\": \"set_timer\", \"arguments\": {\"seconds\": 300, \"label\": \"tea\"}}"
+        },
+        {
+          "id": "tool_10",
+          "axis": "tool_use",
+          "passed": true,
+          "reply": "```json\n{\"name\": \"fetch_issue\", \"arguments\": {\"repo\": \"whitecircle/halo\", \"number\": 435}}\n```"
+        }
+      ]
+    },
+    "delta_overall": 0.0
+  },
+  "token_free_verified": true,
+  "verify_elapsed_s": 771.1
+}

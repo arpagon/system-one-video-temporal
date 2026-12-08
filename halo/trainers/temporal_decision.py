@@ -154,6 +154,7 @@ def attach_language_only_lora(
         lora_dropout=lora_dropout,
         bias="none",
         target_modules=exact_targets,
+        exclude_modules=r".*(visual|vision|indexer|merger).*",
         task_type=TaskType.CAUSAL_LM,
     )
     peft_model = get_peft_model(model, lora_cfg)
