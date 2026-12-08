@@ -567,6 +567,68 @@ def load_tvgbench_records(
     return records
 
 
+def load_qvhighlights_records(
+    jsonl_path: str | Path,
+    videos_dir: str | Path,
+    *,
+    max_videos: int | None = None,
+    prefer_multi_span: bool = True,
+) -> list[dict[str, Any]]:
+    """Parse jwnt4/qvhighlights-val highlight_val_release.jsonl paired with extracted MP4 videos (eval-only).
+
+    Preserves native human-annotated multi-span `relevant_windows` without any synthetic splicing.
+    """
+    videos_dir = Path(videos_dir)
+    mp4_index = {p.stem: p for p in videos_dir.rglob("*.mp4")}
+    by_vid: dict[str, dict[str, Any]] = {}
+
+    with open(jsonl_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            vid = str(row.get("vid") or "").strip()
+            vpath = mp4_index.get(vid)
+            if vpath is None:
+                continue
+            dur = float(row.get("duration") or 150.0)
+            query = str(row.get("query") or "").strip()
+            windows = row.get("relevant_windows") or []
+            if not query or not windows:
+                continue
+            spans = [
+                TemporalSpan(max(0.0, min(dur, float(w[0]))), max(0.0, min(dur, float(w[1]))))
+                for w in windows
+                if isinstance(w, (list, tuple)) and len(w) == 2 and float(w[1]) > float(w[0])
+            ]
+            norm_spans = normalize_spans(spans, duration=dur, merge_gap=0.5, min_duration=0.5)
+            if not norm_spans:
+                continue
+            if vid not in by_vid:
+                by_vid[vid] = {
+                    "video_id": vid,
+                    "source": "qvhighlights_val",
+                    "duration": dur,
+                    "category": "qvhighlights",
+                    "video_path": str(vpath),
+                    "activities": [],
+                    "native_multi_count": 0,
+                }
+            # Store every span under the same exact query so build_balanced_examples clusters them intact.
+            for sp in norm_spans:
+                by_vid[vid]["activities"].append((query, sp))
+            if len(norm_spans) >= 2:
+                by_vid[vid]["native_multi_count"] += 1
+
+    records = [by_vid[k] for k in sorted(by_vid)]
+    if prefer_multi_span:
+        records.sort(key=lambda r: (-int(r.get("native_multi_count", 0)), str(r["video_id"])))
+    if max_videos is not None:
+        records = records[:max_videos]
+    return records
+
+
 def build_composed_multi_examples(
     pos_examples: list[TemporalExample],
     out_dir: str | Path,

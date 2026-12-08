@@ -1,0 +1,77 @@
+# Qwen4-35B-A3B (qwen4_moe) — System One Video Temporal Event Decision Model (Arm 4)
+# Trains surgical language-only LoRA (QSA + GatedDeltaNet) jointly with a calibrated multi-layer
+# TemporalDecisionHead inside Halo on 1x B200 (192 GB), interleaved with a general-text SFT anchor
+# to preserve Halo's General Check (instruction following, math, knowledge, tool use).
+#
+# Launch via Halo CLI:
+#   halo launch temporal-decision examples/sft/qwen4/qwen4-35b-a3b-1gpu-temporal-s1.yaml \
+#     --train_manifest=/path/to/train.jsonl --val_manifest=/path/to/val.jsonl --frames_root=/path/to/frames
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen4-35B-A3B
+model_revision: 849378c8db0d4537b7c6731738147378729d8920
+attn_implementation: sdpa
+gradient_checkpointing: true
+
+# --- Surgical Language-Only LoRA (vision tower, router, experts, and PLE table remain frozen) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  # Sparse attention (10/40 layers); indexer.index_qk_proj intentionally excluded (zero gradient)
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  # GatedDeltaNet (30/40 layers)
+  - in_proj_qkv
+  - in_proj_z
+  - in_proj_a
+  - in_proj_b
+  - out_proj
+
+# --- System One TemporalDecisionHead ---
+head_dim: 512
+head_num_heads: 8
+head_num_layers: 2
+head_mlp_ratio: 4.0
+head_dropout: 0.15
+feature_layers: [-17, -9, -1]
+use_local_conv: true
+prompt_layout: query_first
+warm_start_head_epochs: 12
+warm_start_head_batch_size: 16
+warm_start_head_lr: 3.0e-4
+
+# --- Multi-Objective Temporal Loss & General-Check Anchor ---
+w_present: 1.5
+w_active_bce: 1.0
+w_active_dice: 1.2
+w_boundary: 0.7
+w_offset: 0.5
+focal_gamma: 1.5
+active_pos_weight: 1.35
+general_anchor_weight: 0.25
+general_anchor_every: 4
+general_anchor_dataset: HuggingFaceH4/ultrachat_200k
+general_anchor_split: train_sft
+general_anchor_max_rows: 400
+general_anchor_max_length: 640
+
+# --- Video Sampling ---
+fps: 1.0
+max_frames: 32
+max_side: 280
+
+# --- Optimization ---
+num_train_epochs: 1.0
+gradient_accumulation_steps: 8
+learning_rate: 3.0e-5
+head_learning_rate: 1.5e-4
+weight_decay: 0.01
+warmup_ratio: 0.08
+max_grad_norm: 1.0
+seed: 42
+logging_steps: 10
+output_dir: checkpoints/qwen4-35b-a3b-temporal-s1

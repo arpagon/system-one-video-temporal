@@ -102,6 +102,8 @@ def evaluate_predictions(
     slice_counts = {
         kind: {thr: {"tp": 0, "fp": 0, "fn": 0} for thr in iou_thresholds} for kind in ("single", "multi", "absent")
     }
+    domain_counts: dict[str, dict[float, dict[str, int]]] = {}
+    domain_example_counts: dict[str, int] = {}
 
     r1_hits = {thr: 0 for thr in iou_thresholds}
     n_pos_examples = 0
@@ -144,6 +146,12 @@ def evaluate_predictions(
                 absent_fp_examples += 1
                 absent_fp_intervals += len(preds)
 
+        domain = (ex.category or ex.source or "unknown").strip() or "unknown"
+        if domain not in domain_counts:
+            domain_counts[domain] = {thr: {"tp": 0, "fp": 0, "fn": 0} for thr in iou_thresholds}
+            domain_example_counts[domain] = 0
+        domain_example_counts[domain] += 1
+
         for thr in iou_thresholds:
             matches = match_spans(preds, golds, thr)
             tp = len(matches)
@@ -155,6 +163,9 @@ def evaluate_predictions(
             slice_counts[kind][thr]["tp"] += tp
             slice_counts[kind][thr]["fp"] += fp
             slice_counts[kind][thr]["fn"] += fn
+            domain_counts[domain][thr]["tp"] += tp
+            domain_counts[domain][thr]["fp"] += fp
+            domain_counts[domain][thr]["fn"] += fn
 
             if is_pos and preds:
                 # Top-1 prediction ranked by confidence (or first interval if unranked)
@@ -178,6 +189,13 @@ def evaluate_predictions(
         kind: {f"iou_{thr:.1f}": _prf(**slice_counts[kind][thr]) for thr in iou_thresholds}
         for kind in ("single", "multi", "absent")
     }
+    by_domain = {
+        dom: {
+            "count": domain_example_counts[dom],
+            **{f"iou_{thr:.1f}": _prf(**domain_counts[dom][thr]) for thr in iou_thresholds},
+        }
+        for dom in sorted(domain_counts)
+    }
     r1_metrics = {
         f"r1_at_{thr:.1f}": round(r1_hits[thr] / max(n_pos_examples, 1), 4) for thr in iou_thresholds
     }
@@ -200,6 +218,7 @@ def evaluate_predictions(
         },
         "event_micro": event_metrics,
         "by_kind": by_kind,
+        "by_domain": by_domain,
         "positive_r1": r1_metrics,
         "abstention": {
             "absent_fp_rate": round(absent_fpr, 4),

@@ -16,15 +16,19 @@ from competition.temporal_s1.dataset_builder import (
     extract_finevideo_activities,
     extract_uniform_frames,
     load_examples_jsonl,
+    load_qvhighlights_records,
     manifest_sha256,
     parse_timestamp_str,
     save_examples_jsonl,
 )
 from competition.temporal_s1.decoder import decode_from_config, decode_intervals, fit_temperature_calibration
 from competition.temporal_s1.features import (
+    HiddenStateTap,
     build_timestamped_frame_messages,
+    extract_multilayer_temporal_features,
     extract_temporal_features,
     find_vision_blocks,
+    resolve_language_layers,
 )
 from competition.temporal_s1.head import (
     TemporalDecisionConfig,
@@ -355,6 +359,204 @@ class TestDatasetBuilderAndFFmpeg(unittest.TestCase):
             self.assertAlmostEqual(d2, dur, delta=0.2)
             msgs = build_timestamped_frame_messages(fts, "Red screen appears")
             self.assertEqual(len([p for p in msgs[1]["content"] if p["type"] == "image"]), 8)
+            msgs_qf = build_timestamped_frame_messages(fts, "Red screen appears", prompt_layout="query_first")
+            self.assertEqual(len([p for p in msgs_qf[1]["content"] if p["type"] == "image"]), 8)
+            self.assertIn("Event query: Red screen appears", msgs_qf[1]["content"][0]["text"])
+            self.assertIn("Confirm all intervals", msgs_qf[1]["content"][-1]["text"])
+
+    def test_qvhighlights_loader_and_domain_metrics(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            vdir = tmp_p / "videos"
+            vdir.mkdir()
+            (vdir / "vidA.mp4").write_bytes(b"")
+            (vdir / "vidB.mp4").write_bytes(b"")
+            jsonl = tmp_p / "val.jsonl"
+            jsonl.write_text(
+                '{"qid": 1, "query": "Woman talking", "duration": 150, "vid": "vidA", "relevant_windows": [[10, 30], [80, 100]]}\n'
+                '{"qid": 2, "query": "Man biking", "duration": 150, "vid": "vidB", "relevant_windows": [[40, 60]]}\n',
+                encoding="utf-8",
+            )
+            recs = load_qvhighlights_records(jsonl, vdir)
+            self.assertEqual(len(recs), 2)
+            # Multi-span video should be prioritized first
+            self.assertEqual(recs[0]["video_id"], "vidA")
+            exs = build_balanced_examples_from_records(recs, split="test", seed=42, absent_ratio=0.35)
+            self.assertTrue(any(ex.kind == "multi" and len(ex.gold_spans) == 2 for ex in exs))
+            preds = [TemporalDecisionOutput(0.9 if ex.gold_spans else 0.1, ex.gold_spans) for ex in exs]
+            rep = evaluate_predictions(exs, preds)
+            self.assertIn("qvhighlights", rep["by_domain"])
+            self.assertEqual(rep["by_domain"]["qvhighlights"]["iou_0.5"]["f1"], 1.0)
+
+
+class TestMultilayerFusionAndCheckpointedTap(unittest.TestCase):
+    def test_multilayer_head_local_conv_and_checkpointed_grad_flow(self) -> None:
+        torch.manual_seed(12)
+
+        class _CheckpointedLayer(torch.nn.Module):
+            def __init__(self, dim: int) -> None:
+                super().__init__()
+                self.lin = torch.nn.Linear(dim, dim)
+
+            def _impl(self, x: torch.Tensor) -> torch.Tensor:
+                return x + 0.1 * torch.tanh(self.lin(x))
+
+            def forward(self, x: torch.Tensor) -> tuple[torch.Tensor]:
+                out = torch.utils.checkpoint.checkpoint(self._impl, x, use_reentrant=False)
+                return (out,)
+
+        class _FakeVLM(torch.nn.Module):
+            def __init__(self, dim: int, n_layers: int) -> None:
+                super().__init__()
+                self.model = torch.nn.Module()
+                self.model.language_model = torch.nn.Module()
+                self.model.language_model.layers = torch.nn.ModuleList([_CheckpointedLayer(dim) for _ in range(n_layers)])
+
+            def forward(self, x: torch.Tensor) -> torch.Tensor:
+                for layer in self.model.language_model.layers:
+                    x = layer(x)[0]
+                return x
+
+        dim = 64
+        vlm = _FakeVLM(dim=dim, n_layers=6)
+        layers = resolve_language_layers(vlm)
+        self.assertEqual(len(layers), 6)
+
+        vs, ve, img = 248053, 248054, 248056
+        seq = [10, 11, vs, img, img, ve, 12, vs, img, img, ve, 13, vs, img, img, ve, 20, 21, 22]
+        input_ids = torch.tensor([seq], dtype=torch.long)
+        attn_mask = torch.ones_like(input_ids)
+        x_in = torch.randn(1, len(seq), dim, requires_grad=True)
+
+        cfg = TemporalDecisionConfig(
+            backbone_dim=dim,
+            head_dim=32,
+            num_heads=4,
+            num_layers=2,
+            feature_layers=(-5, -3, -1),
+            use_local_conv=True,
+            prompt_layout="query_first",
+        )
+        head = TemporalDecisionHead(cfg)
+        loss_fn = TemporalDecisionLoss()
+
+        with HiddenStateTap(layers, cfg.feature_layers) as tap:
+            last_h = vlm(x_in)
+            tapped = tap.get_states(fallback_last=last_h)
+
+        feats = extract_multilayer_temporal_features(
+            tapped, input_ids, attn_mask, vision_start_token_id=vs, vision_end_token_id=ve
+        )
+        self.assertEqual(tuple(feats.frame_states.shape), (1, 3, 3, dim))
+        self.assertEqual(tuple(feats.decision_state.shape), (1, 3, dim))
+
+        ts = torch.tensor([[1.0, 2.0, 3.0]])
+        durs = torch.tensor([4.0])
+        out = head(
+            feats.frame_states,
+            ts,
+            durs,
+            feats.query_states,
+            feats.decision_state,
+            frame_mask=feats.frame_mask,
+            query_mask=feats.query_mask,
+        )
+        targets = build_bin_targets(ts, [[(0.8, 2.2)]], frame_mask=feats.frame_mask)
+        loss = loss_fn(out, targets, frame_mask=feats.frame_mask)["loss"]
+        loss.backward()
+
+        # Verify gradients flow through checkpointed tapped layers AND layer fusion weights AND local conv!
+        self.assertIsNotNone(layers[1].lin.weight.grad)
+        self.assertGreater(float(layers[1].lin.weight.grad.abs().sum()), 0.0)
+        self.assertIsNotNone(layers[5].lin.weight.grad)
+        self.assertGreater(float(layers[5].lin.weight.grad.abs().sum()), 0.0)
+        self.assertIsNotNone(head.frame_layer_logits.grad)
+        self.assertGreater(float(head.frame_layer_logits.grad.abs().sum()), 0.0)
+        self.assertIsNotNone(head.blocks[0].local_pw.weight.grad)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            head.save_pretrained(tmp)
+            reloaded = TemporalDecisionHead.from_pretrained(tmp)
+            self.assertEqual(reloaded.config.feature_layers, (-5, -3, -1))
+            self.assertTrue(reloaded.config.use_local_conv)
+            self.assertEqual(reloaded.config.prompt_layout, "query_first")
+            head.eval()
+            reloaded.eval()
+            with torch.no_grad():
+                o1 = head(feats.frame_states, ts, durs, feats.query_states, feats.decision_state)
+                o2 = reloaded(feats.frame_states, ts, durs, feats.query_states, feats.decision_state)
+            self.assertTrue(torch.allclose(o1["active_logits"], o2["active_logits"], atol=1e-6))
+
+
+class TestHaloArm4TrainerAndGeneralCheck(unittest.TestCase):
+    def test_yaml_config_and_lora_target_discovery(self) -> None:
+        from halo.configs.temporal_decision import TemporalDecisionTrainingConfig
+        from halo.trainers.temporal_decision import discover_qwen4_language_lora_targets
+
+        repo_root = Path(__file__).resolve().parents[3]
+        yaml_path = repo_root / "examples/sft/qwen4/qwen4-35b-a3b-1gpu-temporal-s1.yaml"
+        cfg = TemporalDecisionTrainingConfig.from_yaml_and_cli([str(yaml_path), "--seed=99", "--lora_r=8"])
+        self.assertEqual(cfg.seed, 99)
+        self.assertEqual(cfg.lora_r, 8)
+        self.assertEqual(cfg.feature_layers, [-17, -9, -1])
+        self.assertEqual(cfg.prompt_layout, "query_first")
+        self.assertTrue(cfg.use_local_conv)
+
+        # Build a miniature mock Qwen4 VLM with visual + language_model + indexer + lm_head
+        class _MockQwen4(torch.nn.Module):
+            def __init__(self) -> None:
+                super().__init__()
+                self.model = torch.nn.Module()
+                self.model.visual = torch.nn.Module()
+                self.model.visual.q_proj = torch.nn.Linear(8, 8)
+                self.model.language_model = torch.nn.Module()
+                layer0 = torch.nn.Module()
+                layer0.self_attn = torch.nn.Module()
+                layer0.self_attn.q_proj = torch.nn.Linear(8, 8)
+                layer0.self_attn.indexer = torch.nn.Module()
+                layer0.self_attn.indexer.index_qk_proj = torch.nn.Linear(8, 8)
+                layer1 = torch.nn.Module()
+                layer1.linear_attn = torch.nn.Module()
+                layer1.linear_attn.in_proj_qkv = torch.nn.Linear(8, 8)
+                layer1.linear_attn.out_proj = torch.nn.Linear(8, 8)
+                self.model.language_model.layers = torch.nn.ModuleList([layer0, layer1])
+                self.lm_head = torch.nn.Linear(8, 16)
+
+        mock = _MockQwen4()
+        targets = discover_qwen4_language_lora_targets(mock, cfg.lora_target_modules)
+        self.assertEqual(
+            sorted(targets),
+            [
+                "model.language_model.layers.0.self_attn.q_proj",
+                "model.language_model.layers.1.linear_attn.in_proj_qkv",
+                "model.language_model.layers.1.linear_attn.out_proj",
+            ],
+        )
+
+    def test_general_check_verifiers(self) -> None:
+        from competition.temporal_s1.general_check import GENERAL_CHECK_ITEMS, score_general_check_response
+
+        self.assertEqual(len(GENERAL_CHECK_ITEMS), 40)
+        by_id = {it.item_id: it for it in GENERAL_CHECK_ITEMS}
+        self.assertTrue(score_general_check_response(by_id["if_01"], '{"city": "Lima", "country": "Peru"}'))
+        self.assertFalse(score_general_check_response(by_id["if_01"], '{"city": "Cusco", "country": "Peru"}'))
+        self.assertTrue(score_general_check_response(by_id["if_02"], "Clear bright blue"))
+        self.assertFalse(score_general_check_response(by_id["if_02"], "Clear bright blue."))
+        self.assertTrue(score_general_check_response(by_id["if_04"], "Cold rain falls on dark asphalt today."))
+        self.assertFalse(score_general_check_response(by_id["if_04"], "The rain falls gently."))
+        self.assertTrue(score_general_check_response(by_id["math_01"], "23*19 = 437, 437-37 = 400. Final: 400"))
+        self.assertFalse(score_general_check_response(by_id["math_01"], "Final: 399"))
+        self.assertTrue(score_general_check_response(by_id["know_01"], "B"))
+        self.assertTrue(
+            score_general_check_response(
+                by_id["tool_01"], '{"name": "get_weather", "arguments": {"city": "Paris", "units": "metric"}}'
+            )
+        )
+        self.assertFalse(
+            score_general_check_response(
+                by_id["tool_01"], '{"name": "get_weather", "arguments": {"city": "London", "units": "metric"}}'
+            )
+        )
 
 
 if __name__ == "__main__":

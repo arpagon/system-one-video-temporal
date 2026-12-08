@@ -31,12 +31,32 @@ def build_timestamped_frame_messages(
     *,
     frames: list[Any] | None = None,
     system_prompt: str = SYSTEM_PROMPT_DECISION,
+    prompt_layout: str = "video_first",
 ) -> list[dict[str, Any]]:
-    """Build video-first conversation interleaving Qwen4's native '<t.x seconds>' anchors with images.
+    """Build conversation interleaving Qwen4's native '<t.x seconds>' anchors with images.
 
+    prompt_layout:
+      - 'video_first': frames precede the query (enables multi-query KV amortization; Arm 3).
+      - 'query_first': query precedes frames AND repeats as a short confirmation anchor at the end,
+        allowing all 40 causal backbone layers to attend to the query on every video frame (Arm 4).
     When `frames` is None, emits bare {'type': 'image'} placeholders (suitable for separate images= list).
     """
+    if prompt_layout not in ("video_first", "query_first"):
+        raise ValueError(f"Unsupported prompt_layout: {prompt_layout!r}")
+
     content: list[dict[str, Any]] = []
+    if prompt_layout == "query_first":
+        content.append(
+            {
+                "type": "text",
+                "text": (
+                    f"Event query: {query}\n"
+                    "Inspect each timestamped video frame carefully to detect every occurrence "
+                    "(start, active span, end) of this event.\n"
+                ),
+            }
+        )
+
     for idx, t in enumerate(frame_timestamps):
         content.append({"type": "text", "text": f"<{t:.1f} seconds>"})
         if frames is not None:
@@ -44,15 +64,18 @@ def build_timestamped_frame_messages(
         else:
             content.append({"type": "image"})
 
-    content.append(
-        {
-            "type": "text",
-            "text": (
-                f"\nEvent query: {query}\n"
-                "Identify every time interval [start, end] in seconds when this event occurs, or [] if absent."
-            ),
-        }
-    )
+    if prompt_layout == "query_first":
+        trailing_text = (
+            f"\nConfirm all intervals [start, end] in seconds when this event occurs, or [] if absent.\n"
+            f"Event query: {query}"
+        )
+    else:
+        trailing_text = (
+            f"\nEvent query: {query}\n"
+            "Identify every time interval [start, end] in seconds when this event occurs, or [] if absent."
+        )
+
+    content.append({"type": "text", "text": trailing_text})
     return [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": content},
@@ -250,4 +273,139 @@ def extract_temporal_features(
         query_mask=query_mask,
         decision_state=decision_state,
         frame_counts=frame_counts,
+    )
+
+
+def resolve_language_layers(model: Any) -> Any:
+    """Resolve the decoder `layers` ModuleList across Qwen4 VLM, PEFT-wrapped VLM, and CausalLM models."""
+    candidates = [
+        ("base_model", "model", "model", "language_model", "layers"),
+        ("base_model", "model", "language_model", "layers"),
+        ("base_model", "model", "model", "layers"),
+        ("model", "language_model", "layers"),
+        ("language_model", "layers"),
+        ("model", "layers"),
+        ("layers",),
+    ]
+    for path in candidates:
+        cur = model
+        ok = True
+        for attr in path:
+            cur = getattr(cur, attr, None)
+            if cur is None:
+                ok = False
+                break
+        if ok and hasattr(cur, "__len__") and len(cur) > 0:
+            return cur
+    raise AttributeError(f"Could not locate decoder layers on {type(model).__name__}")
+
+
+def resolve_backbone_module(model: Any) -> Any:
+    """Return the multimodal backbone module whose forward produces `last_hidden_state` without `lm_head`."""
+    candidates = [
+        ("base_model", "model", "model"),
+        ("model",),
+    ]
+    for path in candidates:
+        cur = model
+        ok = True
+        for attr in path:
+            cur = getattr(cur, attr, None)
+            if cur is None:
+                ok = False
+                break
+        if ok and hasattr(cur, "forward"):
+            return cur
+    return model
+
+
+class HiddenStateTap:
+    """Lightweight forward-hook tap capturing specific decoder layer outputs without `output_hidden_states=True`.
+
+    Safe under gradient checkpointing: hooks attach to outer decoder layer modules (after `GradientCheckpointingLayer`
+    wraps `forward`) and overwrite `captured[slot]` on each call so recomputation never leaks references.
+    """
+
+    def __init__(self, layers: Any, layer_indices: tuple[int, ...] | list[int]) -> None:
+        n_layers = len(layers)
+        self.layers = layers
+        self.resolved_indices: list[int] = []
+        for idx in layer_indices:
+            r = idx if idx >= 0 else n_layers + idx
+            if r < 0 or r >= n_layers:
+                raise IndexError(f"feature_layer index {idx} out of range for {n_layers} layers")
+            self.resolved_indices.append(r)
+        self._handles: list[Any] = []
+        self.captured: dict[int, torch.Tensor] = {}
+
+    def clear(self) -> None:
+        self.captured.clear()
+
+    def _make_hook(self, slot: int):
+        def _hook(_module: Any, _inputs: Any, output: Any) -> None:
+            tensor = output[0] if isinstance(output, (tuple, list)) else output
+            self.captured[slot] = tensor
+
+        return _hook
+
+    def __enter__(self) -> "HiddenStateTap":
+        self.clear()
+        self._handles = [
+            self.layers[layer_idx].register_forward_hook(self._make_hook(slot))
+            for slot, layer_idx in enumerate(self.resolved_indices)
+        ]
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        for h in self._handles:
+            h.remove()
+        self._handles.clear()
+
+    def get_states(self, fallback_last: torch.Tensor | None = None) -> list[torch.Tensor]:
+        states: list[torch.Tensor] = []
+        n_slots = len(self.resolved_indices)
+        for slot in range(n_slots):
+            if slot in self.captured:
+                states.append(self.captured[slot])
+            elif slot == n_slots - 1 and fallback_last is not None:
+                states.append(fallback_last)
+            else:
+                raise RuntimeError(f"HiddenStateTap missed layer index {self.resolved_indices[slot]}")
+        return states
+
+
+def extract_multilayer_temporal_features(
+    hidden_states_list: list[torch.Tensor] | tuple[torch.Tensor, ...],
+    input_ids: torch.Tensor,
+    attention_mask: torch.Tensor | None,
+    *,
+    vision_start_token_id: int,
+    vision_end_token_id: int,
+) -> ExtractedTemporalFeatures:
+    """Extract temporal features across K tapped backbone layers.
+
+    If K == 1, returns standard [B, T, D] / [B, L_q, D] / [B, D] tensors (backwards-compatible with Arm 3).
+    If K > 1, returns stacked [B, K, T, D] / [B, K, L_q, D] / [B, K, D] tensors.
+    """
+    if not hidden_states_list:
+        raise ValueError("hidden_states_list must be non-empty")
+    extracted = [
+        extract_temporal_features(
+            h,
+            input_ids,
+            attention_mask,
+            vision_start_token_id=vision_start_token_id,
+            vision_end_token_id=vision_end_token_id,
+        )
+        for h in hidden_states_list
+    ]
+    if len(extracted) == 1:
+        return extracted[0]
+    return ExtractedTemporalFeatures(
+        frame_states=torch.stack([e.frame_states for e in extracted], dim=1),
+        frame_mask=extracted[0].frame_mask,
+        query_states=torch.stack([e.query_states for e in extracted], dim=1),
+        query_mask=extracted[0].query_mask,
+        decision_state=torch.stack([e.decision_state for e in extracted], dim=1),
+        frame_counts=extracted[0].frame_counts,
     )

@@ -46,6 +46,10 @@ class TemporalDecisionConfig:
     mlp_ratio: float = 4.0
     dropout: float = 0.1
     predict_offsets: bool = True
+    # Multi-layer hidden state fusion + local temporal boundary conv (defaults preserve Arm 3 backwards compat)
+    feature_layers: tuple[int, ...] = (-1,)
+    use_local_conv: bool = False
+    prompt_layout: str = "video_first"
     # Post-hoc temperature scaling fitted on validation set
     temperature_present: float = 1.0
     temperature_active: float = 1.0
@@ -59,12 +63,21 @@ class TemporalDecisionConfig:
     min_duration_s: float = 0.5
     backbone_model_id: str = "Qwen/Qwen4-35B-A3B"
 
+    def __post_init__(self) -> None:
+        self.feature_layers = tuple(int(x) for x in self.feature_layers)
+        if not self.feature_layers:
+            self.feature_layers = (-1,)
+
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        d = asdict(self)
+        d["feature_layers"] = list(self.feature_layers)
+        return d
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "TemporalDecisionConfig":
         valid = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+        if "feature_layers" in valid and valid["feature_layers"] is not None:
+            valid["feature_layers"] = tuple(int(x) for x in valid["feature_layers"])
         return cls(**valid)
 
 
@@ -98,16 +111,32 @@ class SinusoidalTemporalEncoding(nn.Module):
 
 
 class TemporalDecisionBlock(nn.Module):
-    """Cross-attention (frames -> query) + bidirectional temporal self-attention + FFN."""
+    """Cross-attention (frames -> query) + bidirectional temporal self-attention + optional local boundary conv + FFN."""
 
-    def __init__(self, dim: int, num_heads: int, mlp_ratio: float = 4.0, dropout: float = 0.1) -> None:
+    def __init__(
+        self,
+        dim: int,
+        num_heads: int,
+        mlp_ratio: float = 4.0,
+        dropout: float = 0.1,
+        use_local_conv: bool = False,
+    ) -> None:
         super().__init__()
+        self.use_local_conv = use_local_conv
         self.norm_cross_q = nn.LayerNorm(dim)
         self.norm_cross_kv = nn.LayerNorm(dim)
         self.cross_attn = nn.MultiheadAttention(dim, num_heads, dropout=dropout, batch_first=True)
 
         self.norm_self = nn.LayerNorm(dim)
         self.self_attn = nn.MultiheadAttention(dim, num_heads, dropout=dropout, batch_first=True)
+
+        if use_local_conv:
+            # Local temporal derivative / onset-offset detector (zero-init output proj for stable residuals).
+            self.norm_local = nn.LayerNorm(dim)
+            self.local_dwconv = nn.Conv1d(dim, dim, kernel_size=3, padding=1, groups=dim)
+            self.local_pw = nn.Linear(dim, dim)
+            nn.init.zeros_(self.local_pw.weight)
+            nn.init.zeros_(self.local_pw.bias)
 
         self.norm_ffn = nn.LayerNorm(dim)
         hidden = int(dim * mlp_ratio)
@@ -131,6 +160,7 @@ class TemporalDecisionBlock(nn.Module):
         # MultiheadAttention key_padding_mask uses True = IGNORE (padded).
         q_kpm = ~query_mask.bool()
         f_kpm = ~frame_mask.bool()
+        mask_f = frame_mask.unsqueeze(-1).to(frame_x.dtype)
 
         # 1. Cross-attention: every frame queries the event description.
         cross_out, _ = self.cross_attn(
@@ -153,10 +183,16 @@ class TemporalDecisionBlock(nn.Module):
         )
         frame_x = frame_x + self.drop(self_out)
 
+        # 2b. Optional local temporal conv (captures sharp t-1 -> t -> t+1 boundary contrast).
+        if self.use_local_conv:
+            loc_in = (self.norm_local(frame_x) * mask_f).transpose(1, 2)  # [B, D, T]
+            loc_out = F.gelu(self.local_dwconv(loc_in)).transpose(1, 2)  # [B, T, D]
+            frame_x = frame_x + self.drop(self.local_pw(loc_out)) * mask_f
+
         # 3. Feed-forward network.
         frame_x = frame_x + self.ffn(self.norm_ffn(frame_x))
         # Zero padded positions so downstream pooling never reads garbage.
-        return frame_x * frame_mask.unsqueeze(-1).to(frame_x.dtype)
+        return frame_x * mask_f
 
 
 class TemporalDecisionHead(nn.Module):
@@ -167,10 +203,17 @@ class TemporalDecisionHead(nn.Module):
         self.config = config
         d_in = config.backbone_dim
         d = config.head_dim
+        self.num_feature_layers = len(config.feature_layers)
 
         self.frame_norm_in = nn.LayerNorm(d_in)
         self.query_norm_in = nn.LayerNorm(d_in)
         self.decision_norm_in = nn.LayerNorm(d_in)
+
+        if self.num_feature_layers > 1:
+            init_logits = torch.linspace(-0.5, 0.5, self.num_feature_layers)
+            self.frame_layer_logits = nn.Parameter(init_logits.clone())
+            self.query_layer_logits = nn.Parameter(init_logits.clone())
+            self.decision_layer_logits = nn.Parameter(init_logits.clone())
 
         self.frame_proj = nn.Linear(d_in, d)
         self.query_proj = nn.Linear(d_in, d)
@@ -184,7 +227,16 @@ class TemporalDecisionHead(nn.Module):
         nn.init.zeros_(self.film.bias)
 
         self.blocks = nn.ModuleList(
-            [TemporalDecisionBlock(d, config.num_heads, config.mlp_ratio, config.dropout) for _ in range(config.num_layers)]
+            [
+                TemporalDecisionBlock(
+                    d,
+                    config.num_heads,
+                    config.mlp_ratio,
+                    config.dropout,
+                    use_local_conv=config.use_local_conv,
+                )
+                for _ in range(config.num_layers)
+            ]
         )
         self.final_norm = nn.LayerNorm(d)
 
@@ -204,6 +256,25 @@ class TemporalDecisionHead(nn.Module):
         self.end_head = nn.Linear(d, 1)
         self.offset_head = nn.Linear(d, 2) if config.predict_offsets else None
 
+    def _fuse_layers(
+        self,
+        x: torch.Tensor,
+        norm: nn.LayerNorm,
+        logits: nn.Parameter | None,
+        expected_single_dim: int,
+    ) -> torch.Tensor:
+        """Normalize input and fuse K tapped layers via learned softmax weights when x has a layer axis."""
+        x_f = norm(x.float())
+        if x_f.ndim == expected_single_dim + 1:
+            if logits is None or x_f.shape[1] != logits.numel():
+                raise ValueError(
+                    f"Received {x_f.shape[1]} feature layers, expected {0 if logits is None else logits.numel()}"
+                )
+            weights = torch.softmax(logits, dim=0)
+            view_shape = [1, weights.numel()] + [1] * (expected_single_dim - 1)
+            return (x_f * weights.view(*view_shape)).sum(dim=1)
+        return x_f
+
     def forward(
         self,
         frame_states: torch.Tensor,
@@ -215,9 +286,14 @@ class TemporalDecisionHead(nn.Module):
         frame_mask: torch.Tensor | None = None,
         query_mask: torch.Tensor | None = None,
     ) -> dict[str, torch.Tensor]:
-        """Run one parallel decision pass in fp32 for stable calibration and boundary scoring."""
-        bsz, n_frames, _ = frame_states.shape
-        n_q = query_states.shape[1]
+        """Run one parallel decision pass in fp32 for stable calibration and boundary scoring.
+
+        Accepts either single-layer inputs ([B, T, D], [B, L_q, D], [B, D]) or
+        multi-layer stacked inputs ([B, K, T, D], [B, K, L_q, D], [B, K, D]).
+        """
+        bsz = frame_states.shape[0]
+        n_frames = frame_states.shape[-2]
+        n_q = query_states.shape[-2]
         device = frame_states.device
 
         if frame_mask is None:
@@ -225,10 +301,18 @@ class TemporalDecisionHead(nn.Module):
         if query_mask is None:
             query_mask = torch.ones((bsz, n_q), dtype=torch.bool, device=device)
 
+        f_logits = getattr(self, "frame_layer_logits", None)
+        q_logits = getattr(self, "query_layer_logits", None)
+        d_logits = getattr(self, "decision_layer_logits", None)
+
         # Compute head in fp32 even if backbone is bf16 (keeps calibration logits crisp and lossless).
-        f_x = self.frame_proj(self.frame_norm_in(frame_states.float()))
-        q_x = self.query_proj(self.query_norm_in(query_states.float()))
-        d_x = self.decision_proj(self.decision_norm_in(decision_state.float()))
+        f_in = self._fuse_layers(frame_states, self.frame_norm_in, f_logits, expected_single_dim=3)
+        q_in = self._fuse_layers(query_states, self.query_norm_in, q_logits, expected_single_dim=3)
+        d_in = self._fuse_layers(decision_state, self.decision_norm_in, d_logits, expected_single_dim=2)
+
+        f_x = self.frame_proj(f_in)
+        q_x = self.query_proj(q_in)
+        d_x = self.decision_proj(d_in)
 
         # Inject temporal position + FiLM global conditioning.
         f_x = f_x + self.time_enc(frame_timestamps, durations)
