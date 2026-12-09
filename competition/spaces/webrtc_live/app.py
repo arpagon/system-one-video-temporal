@@ -450,38 +450,38 @@ def _render_clip_timeline_html(res: dict[str, Any]) -> str:
     if res.get("thumbnails"):
         cards = "".join(
             f'<div style="flex:0 0 auto;text-align:center;">'
-            f'<img src="data:image/jpeg;base64,{th["b64"]}" style="height:64px;border-radius:5px;border:1px solid #d6d3cb;display:block;"/>'
-            f'<div style="font-family:monospace;font-size:11px;color:#57534e;margin-top:2px;">{th["t"]:.1f}s</div></div>'
+            f'<img src="data:image/jpeg;base64,{th["b64"]}" style="height:64px;border-radius:5px;border:1px solid var(--border-color-primary, #3f3f46);display:block;"/>'
+            f'<div style="font-family:monospace;font-size:11px;color:var(--body-text-color-subdued, #a1a1aa);margin-top:2px;">{th["t"]:.1f}s</div></div>'
             for th in res["thumbnails"]
         )
         thumbs_html = f'<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;">{cards}</div>'
 
     badge = (
-        f'<span style="background:#0f766e;color:#fff;padding:3px 9px;border-radius:999px;font-weight:600;font-size:12px;">'
+        f'<span style="background:#0f766e;color:#ffffff !important;padding:3px 9px;border-radius:999px;font-weight:600;font-size:12px;">'
         f'PRESENT · p={res["p_present"]:.3f}</span>'
         if res["present"]
-        else f'<span style="background:#64748b;color:#fff;padding:3px 9px;border-radius:999px;font-weight:600;font-size:12px;">'
+        else f'<span style="background:#475569;color:#ffffff !important;padding:3px 9px;border-radius:999px;font-weight:600;font-size:12px;">'
         f'ABSENT · p={res["p_present"]:.3f}</span>'
     )
     q_esc = html.escape(str(res.get("query", "")))
     return f"""
-    <div style="background:#ffffff;border:1px solid #e6e4de;border-radius:12px;padding:16px;font-family:system-ui,-apple-system,sans-serif;color:#1c1917;">
+    <div class="clip-card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <div>{badge} <span style="margin-left:8px;font-size:14px;">Query: <strong>&ldquo;{q_esc}&rdquo;</strong></span></div>
-        <div style="font-family:monospace;font-size:12px;color:#57534e;">
-          GPU forward: <strong>{res["forward_ms"]:.1f} ms</strong> · 0 tokens · {res["num_frames"]} frames / {dur:.1f}s
+        <div>{badge} <span style="margin-left:8px;font-size:14px;color:var(--body-text-color);">Query: <strong style="color:var(--body-text-color);">&ldquo;{q_esc}&rdquo;</strong></span></div>
+        <div style="font-family:monospace;font-size:12px;color:var(--body-text-color-subdued);">
+          GPU forward: <strong style="color:var(--body-text-color);">{res["forward_ms"]:.1f} ms</strong> · 0 tokens · {res["num_frames"]} frames / {dur:.1f}s
         </div>
       </div>
       {thumbs_html}
-      <svg viewBox="0 0 {w} {h}" style="width:100%;height:auto;display:block;background:#fafaf8;border-radius:8px;border:1px solid #eceae4;">
+      <svg viewBox="0 0 {w} {h}" class="clip-svg">
         {''.join(span_rects)}
-        <line x1="{pad_l}" y1="{thr_y:.1f}" x2="{w - pad_r}" y2="{thr_y:.1f}" stroke="#c2410c" stroke-dasharray="4 4" stroke-width="1"/>
-        <text x="6" y="{thr_y + 4:.1f}" font-size="10" fill="#c2410c" font-family="monospace">{thr:.2f}</text>
-        <text x="8" y="{pad_t + 8}" font-size="10" fill="#78716c" font-family="monospace">1.0</text>
-        <text x="8" y="{pad_t + ph}" font-size="10" fill="#78716c" font-family="monospace">0.0</text>
-        <polyline fill="none" stroke="#c2410c" stroke-width="2.4" points="{pts}"/>
-        <text x="{pad_l}" y="{h - 8}" font-size="10" fill="#57534e" font-family="monospace">0.0s</text>
-        <text x="{w - pad_r - 36}" y="{h - 8}" font-size="10" fill="#57534e" font-family="monospace">{dur:.1f}s</text>
+        <line x1="{pad_l}" y1="{thr_y:.1f}" x2="{w - pad_r}" y2="{thr_y:.1f}" stroke="#ea580c" stroke-dasharray="4 4" stroke-width="1"/>
+        <text x="6" y="{thr_y + 4:.1f}" font-size="10" fill="#ea580c" font-family="monospace">{thr:.2f}</text>
+        <text x="8" y="{pad_t + 8}" font-size="10" fill="#9ca3af" font-family="monospace">1.0</text>
+        <text x="8" y="{pad_t + ph}" font-size="10" fill="#9ca3af" font-family="monospace">0.0</text>
+        <polyline fill="none" stroke="#f97316" stroke-width="2.4" points="{pts}"/>
+        <text x="{pad_l}" y="{h - 8}" font-size="10" fill="#9ca3af" font-family="monospace">0.0s</text>
+        <text x="{w - pad_r - 36}" y="{h - 8}" font-size="10" fill="#9ca3af" font-family="monospace">{dur:.1f}s</text>
       </svg>
     </div>
     """
@@ -532,45 +532,90 @@ CUSTOM_CSS = """
     font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 .hero-banner {
-    background: #fafaf8;
-    border: 1px solid #e6e4de;
-    border-radius: 14px;
-    padding: 20px 24px;
-    margin-bottom: 14px;
-    color: #141413;
+    background: var(--background-fill-secondary, #18181b) !important;
+    border: 1px solid var(--border-color-primary, #27272a) !important;
+    border-left: 4px solid #ea580c !important;
+    border-radius: 12px !important;
+    padding: 20px 24px !important;
+    margin-bottom: 12px !important;
+    color: var(--body-text-color, #f4f4f5) !important;
 }
 .hero-banner h1 {
-    margin: 0 0 6px 0;
-    font-size: 1.55rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: #141413;
+    margin: 0 0 8px 0 !important;
+    font-size: 1.48rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--body-text-color, #f4f4f5) !important;
+    line-height: 1.25 !important;
 }
 .hero-banner p {
-    margin: 0 0 10px 0;
-    color: #52524e;
-    font-size: 0.95rem;
-    line-height: 1.5;
+    margin: 0 0 14px 0 !important;
+    color: var(--body-text-color-subdued, #a1a1aa) !important;
+    font-size: 0.94rem !important;
+    line-height: 1.55 !important;
+}
+.hero-banner strong {
+    color: var(--body-text-color, #f4f4f5) !important;
+    font-weight: 600 !important;
+}
+.hero-banner code {
+    background: var(--background-fill-primary, #09090b) !important;
+    color: #fb923c !important;
+    border: 1px solid var(--border-color-primary, #27272a) !important;
+    padding: 1px 6px !important;
+    border-radius: 5px !important;
+    font-size: 0.85em !important;
 }
 .hero-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 0.82rem;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    font-size: 0.82rem !important;
 }
-.hero-pills a, .hero-pills span {
-    background: #ffffff;
-    border: 1px solid #dcd9d0;
-    border-radius: 999px;
-    padding: 4px 11px;
-    color: #141413;
-    text-decoration: none;
-    font-weight: 500;
+.hero-pills a,
+.hero-pills span {
+    display: inline-flex !important;
+    align-items: center !important;
+    background: var(--background-fill-primary, #09090b) !important;
+    border: 1px solid var(--border-color-primary, #3f3f46) !important;
+    border-radius: 999px !important;
+    padding: 5px 12px !important;
+    color: var(--body-text-color, #e4e4e7) !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+.hero-pills a:hover {
+    border-color: #ea580c !important;
+    color: #fb923c !important;
+    text-decoration: none !important;
 }
 .hero-pills a.primary-link {
-    background: #c2410c;
-    border-color: #c2410c;
-    color: #ffffff;
+    background: #c2410c !important;
+    border-color: #c2410c !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+.hero-pills a.primary-link:hover {
+    background: #9a3412 !important;
+    border-color: #9a3412 !important;
+    color: #ffffff !important;
+}
+.clip-card {
+    background: var(--background-fill-secondary, #18181b) !important;
+    border: 1px solid var(--border-color-primary, #27272a) !important;
+    border-radius: 12px !important;
+    padding: 16px !important;
+    font-family: system-ui, -apple-system, sans-serif !important;
+    color: var(--body-text-color, #f4f4f5) !important;
+}
+.clip-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: var(--background-fill-primary, #09090b);
+    border-radius: 8px;
+    border: 1px solid var(--border-color-primary, #27272a);
 }
 .preset-row button {
     font-size: 0.82rem !important;
@@ -599,8 +644,8 @@ with gr.Blocks(title="System One Qwen4-35B-A3B · Gradio 7 WebRTC") as demo:
         """
     )
 
-    with gr.Row():
-        wake_btn = gr.Button("Wake Modal 1xB200 GPU (scale-to-zero, ~45s cold / ~180 ms warm)", variant="secondary", scale=1)
+    with gr.Row(equal_height=False):
+        wake_btn = gr.Button("Wake Modal B200 GPU (~45s cold / ~180 ms warm)", variant="secondary", scale=1)
         gpu_status = gr.Markdown(
             "⚪ **Modal `1×B200` serverless** (`min_containers=0`, `scaledown_window=180s`). Click **Wake** or start streaming directly."
         )
