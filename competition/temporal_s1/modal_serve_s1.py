@@ -12,8 +12,6 @@ One-shot export of real sealed OOD showcase timelines + thumbnails for the Stati
     modal run competition/temporal_s1/modal_serve_s1.py
 """
 
-from __future__ import annotations
-
 import base64
 import dataclasses
 import io
