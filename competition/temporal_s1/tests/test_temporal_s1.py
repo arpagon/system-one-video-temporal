@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -313,6 +314,7 @@ class TestDatasetBuilderAndFFmpeg(unittest.TestCase):
             loaded = load_examples_jsonl(p)
             self.assertEqual(manifest_sha256(exs), manifest_sha256(loaded))
 
+    @unittest.skipIf(shutil.which("ffmpeg") is None, "ffmpeg not installed in minimal Halo container")
     def test_ffmpeg_extract_and_multi_compose(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_p = Path(tmp)

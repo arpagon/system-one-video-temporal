@@ -334,24 +334,45 @@ class HaloTemporalDecisionTrainer:
         self.vision_end_id: int = 0
 
     def setup_model_and_head(self) -> None:
+        try:
+            # Register Halo 1.3.1's native Qwen4VLProcessor (uses tokenizer-compat; no tiktoken/xgrammar needed)
+            import halo.models.upstream.qwen4_processor  # noqa: F401
+        except ImportError:
+            pass
+
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
         if self.processor is None:
-            self.processor = AutoProcessor.from_pretrained(
-                self.cfg.model_name_or_path,
-                revision=self.cfg.model_revision,
-                trust_remote_code=True,
-            )
+            try:
+                self.processor = AutoProcessor.from_pretrained(
+                    self.cfg.model_name_or_path,
+                    revision=self.cfg.model_revision,
+                )
+            except ValueError:
+                self.processor = AutoProcessor.from_pretrained(
+                    self.cfg.model_name_or_path,
+                    revision=self.cfg.model_revision,
+                    trust_remote_code=True,
+                )
         if self.model is None:
             logger.info("Loading %s @ %s on %s", self.cfg.model_name_or_path, self.cfg.model_revision, self.device)
-            self.model = AutoModelForImageTextToText.from_pretrained(
-                self.cfg.model_name_or_path,
-                revision=self.cfg.model_revision,
-                dtype=torch.bfloat16,
-                attn_implementation=self.cfg.attn_implementation,
-                device_map={"": self.device.index or 0} if self.device.type == "cuda" else None,
-                trust_remote_code=True,
-            )
+            try:
+                self.model = AutoModelForImageTextToText.from_pretrained(
+                    self.cfg.model_name_or_path,
+                    revision=self.cfg.model_revision,
+                    dtype=torch.bfloat16,
+                    attn_implementation=self.cfg.attn_implementation,
+                    device_map={"": self.device.index or 0} if self.device.type == "cuda" else None,
+                )
+            except ValueError:
+                self.model = AutoModelForImageTextToText.from_pretrained(
+                    self.cfg.model_name_or_path,
+                    revision=self.cfg.model_revision,
+                    dtype=torch.bfloat16,
+                    attn_implementation=self.cfg.attn_implementation,
+                    device_map={"": self.device.index or 0} if self.device.type == "cuda" else None,
+                    trust_remote_code=True,
+                )
 
         self.vision_start_id, self.vision_end_id = resolve_vision_token_ids(self.processor, self.model)
         hidden_dim = resolve_backbone_hidden_size(self.model)

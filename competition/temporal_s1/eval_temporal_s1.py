@@ -76,17 +76,36 @@ def load_system1_bundle(
     device: torch.device,
 ) -> tuple[Any, Any, TemporalDecisionHead | None, bool]:
     """Load Qwen4-35B-A3B base model + optional PEFT LoRA adapter + TemporalDecisionHead."""
+    try:
+        # Register Halo 1.3.1's native Qwen4VLProcessor (uses tokenizer-compat; no tiktoken/xgrammar needed)
+        import halo.models.upstream.qwen4_processor  # noqa: F401
+    except ImportError:
+        pass
+
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
-    processor = AutoProcessor.from_pretrained(base_model_id, revision=revision, trust_remote_code=True)
-    model = AutoModelForImageTextToText.from_pretrained(
-        base_model_id,
-        revision=revision,
-        dtype=torch.bfloat16,
-        attn_implementation="sdpa",
-        device_map={"": device.index or 0} if device.type == "cuda" else None,
-        trust_remote_code=True,
-    )
+    try:
+        processor = AutoProcessor.from_pretrained(base_model_id, revision=revision)
+    except ValueError:
+        processor = AutoProcessor.from_pretrained(base_model_id, revision=revision, trust_remote_code=True)
+
+    try:
+        model = AutoModelForImageTextToText.from_pretrained(
+            base_model_id,
+            revision=revision,
+            dtype=torch.bfloat16,
+            attn_implementation="sdpa",
+            device_map={"": device.index or 0} if device.type == "cuda" else None,
+        )
+    except ValueError:
+        model = AutoModelForImageTextToText.from_pretrained(
+            base_model_id,
+            revision=revision,
+            dtype=torch.bfloat16,
+            attn_implementation="sdpa",
+            device_map={"": device.index or 0} if device.type == "cuda" else None,
+            trust_remote_code=True,
+        )
 
     head: TemporalDecisionHead | None = None
     has_adapter = False
@@ -309,8 +328,11 @@ def bootstrap_missing_frames_from_timer1(
     max_frames: int,
     max_side: int,
     work_dir: Path,
+    dataset_repo: str | None = None,
+    split: str = "test",
 ) -> None:
-    """Auto-extract missing frames from public Apache-2.0 Boshenxx/TimeR1-Dataset when running on a clean node."""
+    """Auto-populate missing frames on a clean node (prefers zero-ffmpeg Apache-2.0 frame tar from dataset_repo)."""
+    import tarfile
     import zipfile
     from huggingface_hub import hf_hub_download
 
@@ -318,8 +340,27 @@ def bootstrap_missing_frames_from_timer1(
     if not missing_vids:
         return
 
-    print(f"[eval_temporal_s1] Bootstrapping {len(missing_vids)} missing video frame sets from Boshenxx/TimeR1-Dataset...")
     frames_root.mkdir(parents=True, exist_ok=True)
+
+    # Fast, zero-ffmpeg path: unpack pre-extracted Apache-2.0 frames tar from the public HF dataset repo when available.
+    if dataset_repo and abs(fps - 1.0) < 1e-6 and max_frames == 32 and max_side == 280:
+        split_key = "validation" if split == "val" else split
+        tar_rel = f"data/{split_key}_frames_fps1.0_max32_s280.tar"
+        try:
+            tar_path = Path(hf_hub_download(repo_id=dataset_repo, filename=tar_rel, repo_type="dataset"))
+            print(f"[eval_temporal_s1] Unpacking pre-extracted frames archive {dataset_repo}/{tar_rel} (zero-ffmpeg)...")
+            with tarfile.open(tar_path, "r:*") as tf:
+                try:
+                    tf.extractall(path=frames_root, filter="data")
+                except TypeError:
+                    tf.extractall(path=frames_root)
+            missing_vids = {ex.video_id for ex in examples if not (frames_root / ex.video_id / "meta.json").is_file()}
+            if not missing_vids:
+                return
+        except Exception as exc:
+            print(f"[eval_temporal_s1] Pre-extracted archive {tar_rel} unavailable ({exc}); falling back to TimeR1-Dataset + ffmpeg.")
+
+    print(f"[eval_temporal_s1] Bootstrapping {len(missing_vids)} missing video frame sets from Boshenxx/TimeR1-Dataset...")
     raw_vdir = work_dir / "source_videos"
     raw_vdir.mkdir(parents=True, exist_ok=True)
 
@@ -438,6 +479,8 @@ def main() -> None:
         max_frames=args.max_frames,
         max_side=args.max_side,
         work_dir=frames_root.parent / "bootstrap_cache",
+        dataset_repo=args.dataset_repo,
+        split=args.split,
     )
 
     model, processor, head, has_adapter = load_system1_bundle(

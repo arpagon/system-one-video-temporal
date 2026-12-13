@@ -142,8 +142,13 @@ def prepare_qwen4_inputs(
             call_kwargs["videos"] = videos
         return dict(processor(**call_kwargs))
 
-    # Generic fallback for Qwen3-VL / Qwen3.5-VL Jinja-based processors
-    text = processor.apply_chat_template(messages, tokenize=False, **template_kwargs)
+    # Generic fallback for Qwen3-VL / Qwen3.5-VL / Halo 1.3.1 Qwen4 compat Jinja-based processors
+    try:
+        text = processor.apply_chat_template(
+            messages, tokenize=False, enable_thinking=enable_thinking, **template_kwargs
+        )
+    except TypeError:
+        text = processor.apply_chat_template(messages, tokenize=False, **template_kwargs)
     call_kwargs = {
         "text": [text],
         "return_tensors": "pt",
