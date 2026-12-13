@@ -31,7 +31,7 @@ from PIL import Image
 
 MODAL_API_BASE = os.environ.get(
     "MODAL_API_BASE",
-    "https://s-28179--halo-qwen4-temporal-s1.us-east.modal.run",
+    "https://arpagon--halo-qwen4-temporal-s1.us-east.modal.run",
 ).rstrip("/")
 WRITEUP_SPACE_URL = "https://huggingface.co/spaces/arpagon/qwen4-temporal-s1"
 MODEL_REPO_URL = "https://huggingface.co/arpagon/qwen4-35b-a3b-temporal-s1"

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const MODAL_API = "https://s-28179--halo-qwen4-temporal-s1.us-east.modal.run";
+  const MODAL_API = "https://arpagon--halo-qwen4-temporal-s1.us-east.modal.run";
   let showcaseItems = [];
   let currentIdx = 0;
   let liveOverride = null;

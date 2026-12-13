@@ -38,7 +38,7 @@ _HERE = Path(__file__).resolve()
 REPO_ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else Path("/root/halo")
 
 app = modal.App(APP_NAME)
-cache_vol = modal.Volume.from_name(CACHE_VOLUME_NAME, create_if_missing=False)
+cache_vol = modal.Volume.from_name(CACHE_VOLUME_NAME, create_if_missing=True)
 
 # Keep identical base layers to modal_train_arm4.py / modal_verify_judge_eval.py for fast cached builds.
 image = (
@@ -153,6 +153,10 @@ class TemporalS1Server:
             ckpt_source,
             device=self.device,
         )
+        try:
+            cache_vol.commit()
+        except Exception:
+            pass
         assert self.head is not None, "TemporalDecisionHead failed to load"
         self.vs_id, self.ve_id = resolve_vision_token_ids(self.processor, self.model)
         self.layers = resolve_language_layers(self.model)
